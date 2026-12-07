@@ -9,7 +9,7 @@ import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { EstudiosBiblicosService } from '@/src/services/estudios-biblicos.service';
 import { SessionService } from '@/src/services/session.service';
 import { CreateStudyRequest } from '@/src/types/study';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 
 export default function EstudioScreen() {
@@ -18,8 +18,7 @@ export default function EstudioScreen() {
   const [students, setStudents] = useState<StudyStudent[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddingStudy, setIsAddingStudy] = useState(false);
-  const formRef = useRef<ScrollView>(null);
-
+  const [deletingStudyId, setDeletingStudyId] = useState<string | null>(null);
   useEffect(() => {
     let isMounted = true;
 
@@ -97,8 +96,21 @@ export default function EstudioScreen() {
     Alert.alert('Acción', 'Navegando a Buscar Estudio Bíblico...');
   };
 
-  const handleNewStudent = () => {
-    formRef.current?.scrollToEnd({ animated: true });
+  const handleDeleteStudy = async (student: StudyStudent) => {
+    setDeletingStudyId(student.id);
+
+    try {
+      await EstudiosBiblicosService.remove(student.id);
+      setStudents((currentStudents) =>
+        currentStudents.filter((currentStudent) => currentStudent.id !== student.id),
+      );
+      Alert.alert('Estudio eliminado', `Se eliminó correctamente el estudio de ${student.name}.`);
+    } catch (error) {
+      console.error('Error al eliminar el estudio bíblico:', error);
+      Alert.alert('No se pudo eliminar el estudio', error instanceof Error ? error.message : 'Intenta nuevamente.');
+    } finally {
+      setDeletingStudyId(null);
+    }
   };
 
   const isDark = colorScheme === 'dark';
@@ -117,7 +129,6 @@ export default function EstudioScreen() {
 
       {/* Cuerpo principal con scroll y solapamiento elegante */}
       <ScrollView 
-        ref={formRef}
         style={[styles.bodyScroll, { backgroundColor: screenBg }]} 
         contentContainerStyle={styles.bodyContent} 
         showsVerticalScrollIndicator={false}
@@ -132,7 +143,8 @@ export default function EstudioScreen() {
         ) : (
           <StudyStudentsCarousel
             students={students}
-            onNewStudent={handleNewStudent}
+            onDeleteStudent={handleDeleteStudy}
+            deletingStudentId={deletingStudyId}
           />
         )}
 

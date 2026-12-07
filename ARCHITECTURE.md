@@ -55,7 +55,6 @@ Las moléculas agrupan átomos para resolver una interacción o pieza visual con
 | `FormHeader` | Encabezado de formulario | `components/molecules/form-header.tsx` | Encabezado reutilizable para formularios de registro de estudio bíblico. |
 | `FormInputField` | Campo de entrada de formulario | `components/molecules/form-input-field.tsx` | Campo con etiqueta, icono, entrada de texto y configuración de teclado. |
 | `GoalProgressRow` | Fila de progreso de meta | `components/molecules/goal-progress-row.tsx` | Muestra una meta, sus valores actual/total y una barra de progreso. |
-| `NewStudentCard` | Tarjeta de nuevo alumno | `components/molecules/new-student-card.tsx` | Acción visual para iniciar el registro de un nuevo alumno desde el carrusel de estudios. |
 | `SectionHeader` | Encabezado de sección | `components/molecules/section-header.tsx` | Título de sección con icono y acción opcional a la derecha. |
 | `StudentInfoCard` | Tarjeta de información del alumno | `components/molecules/student-info-card.tsx` | Muestra el nombre y las semanas de un alumno dentro del carrusel de estudios. |
 
@@ -71,7 +70,7 @@ Los organismos componen moléculas y átomos para representar bloques funcionale
 | `WeeklyActivitiesList` | Lista de actividades semanales | `components/organisms/weekly-activities-list.tsx` | Agrupa actividades por día y permite marcar/desmarcar cada actividad. |
 | `GoalsList` | Lista de metas | `components/organisms/goals-list.tsx` | Renderiza las metas del usuario usando filas de progreso. |
 | `ModoApariencia` | Selector de modo de apariencia | `components/organisms/appearance-mode.tsx` | Permite seleccionar apariencia clara, oscura o del sistema. |
-| `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `components/organisms/study-students-carousel.tsx` | Compone la acción para agregar alumnos y las tarjetas de información de los alumnos asignados en un carrusel horizontal. |
+| `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `components/organisms/study-students-carousel.tsx` | Muestra las tarjetas de información de los alumnos asignados en un carrusel horizontal. |
 
 ### Tipos de dominio exportados desde organismos
 
@@ -115,7 +114,7 @@ Esta tabla muestra las moléculas que cada organismo compone directamente. Los �
 | `GoalsList` | Lista de metas | `GoalProgressRow` (Fila de progreso de meta). |
 | `WeeklyActivitiesList` | Lista de actividades semanales | `ActivityCard` (Tarjeta de actividad). |
 | `MenuDrawer` | Menú lateral | `ActionCard` (Tarjeta de acción). |
-| `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `NewStudentCard` (Tarjeta de nuevo alumno), `StudentInfoCard` (Tarjeta de información del alumno). |
+| `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `StudentInfoCard` (Tarjeta de información del alumno). |
 | `TopNavBar` | Barra de navegación superior | No utiliza moléculas; compone directamente átomos y elementos nativos. |
 | `ModoApariencia` | Selector de modo de apariencia | No utiliza moléculas; compone directamente `Icon` y controles nativos. |
 
@@ -131,7 +130,6 @@ Como referencia de la composición completa, estas son las dependencias atómica
 | `FormHeader` | `CircularIcon`, `ThemedText`. |
 | `FormInputField` | `IconSymbol`. |
 | `GoalProgressRow` | `CircularIcon`, `IconSymbol`, `ProgressBar`, `ThemedText`. |
-| `NewStudentCard` | `CircularIcon`. |
 | `SectionHeader` | `IconSymbol`, `ThemedText`. |
 | `StudentInfoCard` | `CircularIcon`, `IconSymbol`. |
 
@@ -289,7 +287,7 @@ CustomThemeProvider
 
 ### Estudios bíblicos
 
-`EstudiosBiblicosService` consulta los estudios actuales del usuario en `/api/estudios-biblicos/actuales/{idUsuario}` y registra nuevos estudios mediante `POST /api/estudios-biblicos`, reutilizando las cabeceras de `SessionService`. La respuesta del backend se modela con `StudyResponse` y se transforma a `Study`: `id` alimenta la identidad de la card, `nombrePersona` se muestra como nombre y `leccion` se muestra como `Semana {leccion}/20`. `SessionService` obtiene el identificador desde los claims del JWT. `EstudioScreen` transforma los datos del formulario al contrato del backend: usa `en curso` como estado, envía el mismo `id_usuario` como `idUsuarioAsignado` y `personaQueReporta`, y envía `idGrupo: null`; la edad se conserva sólo en el formulario porque no pertenece al payload. La pantalla carga los estudios al montarse; si la colección está vacía compone `EmptyState`, y cuando existe al menos uno compone `StudyStudentsCarousel`, que incluye `NewStudentCard` y una `StudentInfoCard` por alumno. `AddStudyForm` espera el `POST` y sólo limpia los campos después de una respuesta exitosa. Durante el alta, `EstudioScreen` muestra un loader de pantalla completa que bloquea la interacción hasta que el `POST` responde y la nueva card optimista se agrega al estado local. El acceso para buscar estudio continúa siendo un placeholder.
+`EstudiosBiblicosService` consulta los estudios actuales del usuario en `/api/estudios-biblicos/actuales/{idUsuario}` y registra nuevos estudios mediante `POST /api/estudios-biblicos`, reutilizando las cabeceras de `SessionService`. La respuesta del backend se modela con `StudyResponse` y se transforma a `Study`: `id` alimenta la identidad de la card, `nombrePersona` se muestra como nombre y `leccion` se muestra como `Semana {leccion}/20`. `SessionService` obtiene el identificador desde los claims del JWT. `EstudioScreen` transforma los datos del formulario al contrato del backend: usa `en curso` como estado, envía el mismo `id_usuario` como `idUsuarioAsignado` y `personaQueReporta`, y envía `idGrupo: null`; la edad se conserva sólo en el formulario porque no pertenece al payload. La pantalla carga los estudios al montarse; si la colección está vacía compone `EmptyState`, y cuando existe al menos uno compone `StudyStudentsCarousel` con una `StudentInfoCard` por alumno. `AddStudyForm` espera el `POST` y sólo limpia los campos después de una respuesta exitosa. Durante el alta, `EstudioScreen` muestra un loader de pantalla completa que bloquea la interacción hasta que el `POST` responde y la nueva card optimista se agrega al estado local. El acceso para buscar estudio continúa siendo un placeholder.
 
 ### Configuración, tema y menú
 
