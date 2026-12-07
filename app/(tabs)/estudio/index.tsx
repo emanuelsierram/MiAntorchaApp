@@ -1,4 +1,4 @@
-// app/(tabs)/estudio.tsx
+// app/(tabs)/estudio/index.tsx
 import { ActionCard } from '@/components/molecules/action-card';
 import { EmptyState } from '@/components/molecules/empty-state';
 import { AddStudyForm, StudyFormData } from '@/components/organisms/add-study-form';
@@ -9,10 +9,12 @@ import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { EstudiosBiblicosService } from '@/src/services/estudios-biblicos.service';
 import { SessionService } from '@/src/services/session.service';
 import { CreateStudyRequest } from '@/src/types/study';
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 
 export default function EstudioScreen() {
+  const router = useRouter();
   const colorScheme = useColorScheme() ?? 'light';
   const tintColor = Colors[colorScheme].tint;
   const [students, setStudents] = useState<StudyStudent[]>([]);
@@ -143,6 +145,14 @@ export default function EstudioScreen() {
         ) : (
           <StudyStudentsCarousel
             students={students}
+            onStudentPress={(student) => router.push({
+              pathname: '/(tabs)/estudio/[studentId]',
+              params: {
+                studentId: student.id,
+                studentName: student.name,
+                weeks: student.weeks,
+              },
+            })}
             onDeleteStudent={handleDeleteStudy}
             deletingStudentId={deletingStudyId}
           />

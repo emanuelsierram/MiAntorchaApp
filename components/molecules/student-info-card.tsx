@@ -41,16 +41,7 @@ export function StudentInfoCard({
   };
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Estudio de ${name}`}
-      disabled={!onPress && !onDelete}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        { opacity: pressed ? 0.8 : 1 },
-      ]}
-    >
+    <View style={styles.card}>
       <LinearGradient
         colors={[tintColor, isDark ? '#1E3A8A' : '#2563C7', tintColor]}
         start={{ x: 0, y: 0 }}
@@ -59,41 +50,51 @@ export function StudentInfoCard({
       />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Eliminar estudio de ${name}`}
-        disabled={!onDelete || isDeleting}
-        onPress={(event) => {
-          event.stopPropagation();
-          handleDeletePress();
-        }}
+        accessibilityLabel={`Estudio de ${name}`}
+        disabled={!onPress}
+        onPress={onPress}
         style={({ pressed }) => [
-          styles.deleteButton,
-          { opacity: pressed || isDeleting ? 0.7 : 1 },
+          styles.cardContent,
+          { opacity: pressed ? 0.8 : 1 },
         ]}
       >
-        {isDeleting ? (
-          <ActivityIndicator size="small" color="#FFFFFF" />
-        ) : (
+        <View style={styles.header}>
           <CircularIcon
-            name="trash"
-            size={22}
-            iconColor="#FFFFFF"
-            backgroundColor="transparent"
-            style={styles.deleteIcon}
+            name="person"
+            size={32}
+            iconColor={tintColor}
+            backgroundColor="#FFFFFF"
+            style={styles.personIcon}
           />
-        )}
+        </View>
+        <Text numberOfLines={1} style={[styles.name, { color: primaryText }]}>{name}</Text>
+        <Text style={[styles.weeks, { color: secondaryText }]}>{weeks}</Text>
       </Pressable>
-      <View style={styles.header}>
-        <CircularIcon
-          name="person"
-          size={32}
-          iconColor={tintColor}
-          backgroundColor="#FFFFFF"
-          style={styles.personIcon}
-        />
-      </View>
-      <Text numberOfLines={1} style={[styles.name, { color: primaryText }]}>{name}</Text>
-      <Text style={[styles.weeks, { color: secondaryText }]}>{weeks}</Text>
-    </Pressable>
+      {onDelete ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Eliminar estudio de ${name}`}
+          disabled={isDeleting}
+          onPress={handleDeletePress}
+          style={({ pressed }) => [
+            styles.deleteButton,
+            { opacity: pressed || isDeleting ? 0.7 : 1 },
+          ]}
+        >
+          {isDeleting ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <CircularIcon
+              name="trash"
+              size={22}
+              iconColor="#FFFFFF"
+              backgroundColor="transparent"
+              style={styles.deleteIcon}
+            />
+          )}
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -103,6 +104,9 @@ const styles = StyleSheet.create({
     height: 128,
     borderRadius: 22,
     overflow: 'hidden',
+  },
+  cardContent: {
+    flex: 1,
     padding: 14,
     justifyContent: 'space-between',
   },

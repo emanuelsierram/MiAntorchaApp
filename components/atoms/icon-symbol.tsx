@@ -35,6 +35,7 @@ const MAPPING = {
 
   // Organismos y UI
   'checkmark': 'check',
+  'pencil': 'edit',
   'calendar': 'calendar-today',
   'target': 'track-changes',
 

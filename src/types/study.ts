@@ -30,3 +30,24 @@ export interface Study {
   name: string;
   weeks: string;
 }
+
+export interface StudyStudentDetails {
+  name: string;
+  phone: string;
+  address: string;
+  age: string;
+  currentLesson: string;
+  totalLessons: string;
+}
+
+export interface StudyLessonRequest {
+  contadorSemana: number;
+  idEstudioBiblico: number;
+  fechaEstudio: string;
+  observacion: string;
+  idActividad: number;
+}
+
+export interface StudyLessonResponse extends StudyLessonRequest {
+  id: number;
+}
