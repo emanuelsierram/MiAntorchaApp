@@ -1,50 +1,121 @@
-import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import LottieView from 'lottie-react-native';
+import { useState } from 'react';
+import { Image, StatusBar, StyleSheet, View } from 'react-native';
 
-import { StudentInfoCard } from '@/components/molecules/StudentInfoCard';
-import { mockStudents } from '@/src/data/mock-students';
+import { GoalItem } from '@/components/organisms/goals-list';
+import { TopNavBar } from '@/components/organisms/top-nav-bar';
+import { ActivityItem } from '@/components/organisms/weekly-activities-list';
+import { TorchBottomSheet } from '@/components/templates/torch-bottom-sheet';
+import { ThemedView } from '@/components/themed-view';
+
+import { Colors } from '@/src/constants/theme';
+import { useColorScheme } from '@/src/hooks/use-color-scheme';
 
 export default function HomeScreen() {
-  const router = useRouter();
+  const colorScheme = useColorScheme() ?? 'light';
+  const tintColor = Colors[colorScheme].tint;
+
+  // MOCKS
+  const [activities, setActivities] = useState<ActivityItem[]>([
+    { id: 'act-1', dayName: 'Domingo', dayShort: 'DOM', title: 'Visitar un enfermo', isCompleted: true, iconName: 'person.fill.viewfinder' },
+    { id: 'act-2', dayName: 'Domingo', dayShort: 'DOM', title: 'Visitar un enfermo', isCompleted: true, iconName: 'person.fill.viewfinder' },
+    { id: 'act-3', dayName: 'Domingo', dayShort: 'DOM', title: 'Visitar un enfermo', isCompleted: true, iconName: 'person.fill.viewfinder' },
+    { id: 'act-4', dayName: 'Lunes', dayShort: 'LUN', title: 'Repartir literaturas', isCompleted: false, iconName: 'book' },
+    { id: 'act-5', dayName: 'Miércoles', dayShort: 'MIÉ', title: 'Estudio bíblico', isCompleted: false, iconName: 'book.circle' },
+  ]);
+
+  const [goals] = useState<GoalItem[]>([
+    { id: 'goal-1', title: 'Estudios Bíblicos completados', iconName: 'book.circle', currentValue: 1, totalValue: 5 },
+    { id: 'goal-2', title: 'Visitas a amigos de esperanza', iconName: 'person.2.fill', currentValue: 3, totalValue: 5 },
+    { id: 'goal-3', title: 'Visitas a amigos de esperanza', iconName: 'person.2.fill', currentValue: 3, totalValue: 5 },
+  ]);
+
+  const handleToggleActivity = (id: string) => {
+    setActivities((prev) => prev.map((act) => act.id === id ? { ...act, isCompleted: !act.isCompleted } : act));
+  };
 
   return (
-    <ScrollView contentContainerStyle={styles.content} style={styles.container}>
-      <Text style={styles.title}>Estudiantes</Text>
-      <Text style={styles.subtitle}>Estudios bíblicos activos</Text>
-      <View style={styles.cards}>
-        {mockStudents.map((student) => (
-          <StudentInfoCard
-            key={student.id}
-            onPress={() => router.push(`/students/${student.id}/study`)}
-            student={student}
-          />
-        ))}
+    <ThemedView style={styles.mainContainer}>
+      <StatusBar barStyle="light-content" />
+
+      {/* 1. CAPA 1 (Fondo): LOTTIE ANIMADO */}
+      <View style={styles.backgroundAnimationContainer} pointerEvents="none">
+        <LottieView
+          source={require('@/assets/animations/moon-night-sky.json')}
+          autoPlay
+          loop
+          resizeMode="cover"
+          style={styles.backgroundAnimation}
+        />
       </View>
-    </ScrollView>
+      {/* 2. CAPA 2 (Medio): COMPOSICIÓN DE LA ANTORCHA (Mango + Fuego) */}
+      {/* pointerEvents="none" evita que la imagen bloquee los toques a la pantalla */}
+      <View style={styles.torchWrapper} pointerEvents="none">
+        <Image
+          source={require('@/assets/images/torch-handle.webp')}
+          style={styles.torchHandle}
+          resizeMode="contain"
+        />
+
+        {/* Lottie del fuego posicionado en la punta del mango */}
+        <LottieView
+          source={require('@/assets/animations/fire.json')} // Asegúrate de tener este archivo
+          autoPlay
+          loop
+          style={styles.torchFire}
+        />
+      </View>
+      {/* 3. CAPA 3 (Arriba): INTERFAZ DE USUARIO */}
+      <TopNavBar
+        title=""
+      />
+
+      <TorchBottomSheet
+        activities={activities}
+        goals={goals}
+        onToggleActivity={handleToggleActivity}
+      />
+
+
+    </ThemedView>
+
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: '#f6f8fc',
+  mainContainer: {
+    flex: 1,
+    backgroundColor: 'transparent',
+  },
+  backgroundAnimation: {
     flex: 1,
   },
-  content: {
-    paddingHorizontal: 20,
-    paddingTop: 26,
-    paddingBottom: 24,
+  backgroundAnimationContainer: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 0,
+
   },
-  title: {
-    color: '#202a3a',
-    fontSize: 26,
-    fontWeight: '700',
+  // Contenedor que agrupa el mango y el fuego
+  torchWrapper: {
+    position: 'absolute',
+    alignSelf: 'center',
+    bottom: '2%',
+    alignItems: 'center', // Asegura que el fuego y el mango estén centrados entre sí
   },
-  subtitle: {
-    color: '#687488',
-    fontSize: 15,
-    marginTop: 6,
+  torchHandle: {
+    width: 330,          // Tamaño ajustado para pantallas móviles reales
+    height: 420,
+    top: -70,
+    marginLeft: 10
   },
-  cards: {
-    marginTop: 22,
-  },
+  torchFire: {
+    position: 'absolute',
+    top: -235, // Valor negativo para que el fuego "suba" y se pose en la punta del mango
+    width: 240,
+    height: 240,
+  }
 });

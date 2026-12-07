@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { FormHeader } from '@/components/molecules/FormHeader';
+import { FormHeader } from '@/components/molecules/form-header';
 import type { StudyLesson } from '@/src/data/mock-students';
 
 type Props = {

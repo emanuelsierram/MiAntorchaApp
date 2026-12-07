@@ -7,9 +7,17 @@ import { StudentStudyTemplate } from '@/components/templates/StudentStudyTemplat
 import { getMockStudent, mockStudyLessons } from '@/src/data/mock-students';
 
 export default function StudentStudyScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
   const router = useRouter();
-  const student = getMockStudent(id);
+  const student = getMockStudent(id) ?? (name ? {
+    id,
+    nombre: name,
+    apellido: '',
+    edad: 'No especificada',
+    telefono: 'No disponible',
+    direccion: 'No especificada',
+    fechaInicio: 'No disponible',
+  } : undefined);
 
   return (
     <StudentStudyTemplate onBack={() => router.back()}>

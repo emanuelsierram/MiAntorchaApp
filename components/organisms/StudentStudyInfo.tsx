@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { ActionIconButton } from '@/components/atoms/ActionIconButton';
-import { FormHeader } from '@/components/molecules/FormHeader';
+import { Icon } from '@/components/atoms/Icon';
+import { FormHeader } from '@/components/molecules/form-header';
 import type { Student } from '@/src/data/mock-students';
 
 type StudentField = 'nombre' | 'apellido' | 'edad' | 'telefono' | 'direccion' | 'fechaInicio';
@@ -34,11 +34,18 @@ export function StudentStudyInfo({ student }: Props) {
       <FormHeader
         title="Información del alumno"
         action={
-          <ActionIconButton
+          <Pressable
             accessibilityLabel={isEditing ? 'Guardar cambios' : 'Editar información'}
-            icon={isEditing ? 'checkmark' : 'create-outline'}
+            accessibilityRole="button"
             onPress={() => setIsEditing((editing) => !editing)}
-          />
+            style={styles.editButton}>
+            <Icon
+              family="Ionicons"
+              name={isEditing ? 'checkmark' : 'create-outline'}
+              size={22}
+              color="#31589b"
+            />
+          </Pressable>
         }
       />
       <View style={styles.fields}>
@@ -99,5 +106,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     minHeight: 28,
     paddingVertical: 2,
+  },
+  editButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+    minWidth: 44,
   },
 });
