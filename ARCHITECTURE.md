@@ -55,9 +55,8 @@ Las moléculas agrupan átomos para resolver una interacción o pieza visual con
 | `FormHeader` | Encabezado de formulario | `components/molecules/form-header.tsx` | Encabezado reutilizable para formularios y secciones con una acción opcional. |
 | `FormInputField` | Campo de entrada de formulario | `components/molecules/form-input-field.tsx` | Campo con etiqueta, icono, entrada de texto y configuración de teclado. |
 | `GoalProgressRow` | Fila de progreso de meta | `components/molecules/goal-progress-row.tsx` | Muestra una meta, sus valores actual/total y una barra de progreso. |
-| `NewStudentCard` | Tarjeta de nuevo alumno | `components/molecules/new-student-card.tsx` | Acción visual para iniciar el registro de un nuevo alumno desde el carrusel de estudios. |
-| `SectionHeader` | Encabezado de sección | `components/molecules/section-header.tsx` | Título con icono izquierdo accionable opcional y acción opcional a la derecha. |
-| `StudentInfoCard` | Tarjeta de información del alumno | `components/molecules/student-info-card.tsx` | Muestra el nombre y las semanas de un alumno; permite abrir el detalle del estudio. |
+| `SectionHeader` | Encabezado de sección | `components/molecules/section-header.tsx` | Título de sección con icono y acción opcional a la derecha. |
+| `StudentInfoCard` | Tarjeta de información del alumno | `components/molecules/student-info-card.tsx` | Muestra el nombre y las semanas de un alumno dentro del carrusel de estudios. |
 
 ## 4. Organismos / Organisms
 
@@ -118,7 +117,7 @@ Esta tabla muestra las moléculas que cada organismo compone directamente. Los �
 | `GoalsList` | Lista de metas | `GoalProgressRow` (Fila de progreso de meta). |
 | `WeeklyActivitiesList` | Lista de actividades semanales | `ActivityCard` (Tarjeta de actividad). |
 | `MenuDrawer` | Menú lateral | `ActionCard` (Tarjeta de acción). |
-| `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `NewStudentCard` (Tarjeta de nuevo alumno), `StudentInfoCard` (Tarjeta de información del alumno). |
+| `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `StudentInfoCard` (Tarjeta de información del alumno). |
 | `TopNavBar` | Barra de navegación superior | No utiliza moléculas; compone directamente átomos y elementos nativos. |
 | `ModoApariencia` | Selector de modo de apariencia | No utiliza moléculas; compone directamente `Icon` y controles nativos. |
 
@@ -134,7 +133,6 @@ Como referencia de la composición completa, estas son las dependencias atómica
 | `FormHeader` | `CircularIcon`, `ThemedText`. |
 | `FormInputField` | `IconSymbol`. |
 | `GoalProgressRow` | `CircularIcon`, `IconSymbol`, `ProgressBar`, `ThemedText`. |
-| `NewStudentCard` | `CircularIcon`. |
 | `SectionHeader` | `IconSymbol`, `ThemedText`. |
 | `StudentInfoCard` | `CircularIcon`, `IconSymbol`. |
 
