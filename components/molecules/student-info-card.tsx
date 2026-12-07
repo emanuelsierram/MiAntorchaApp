@@ -99,11 +99,11 @@ export function StudentInfoCard({
 
 const styles = StyleSheet.create({
   card: {
-    width: 165,
-    minHeight: 50,
-    borderRadius: 24,
+    width: 190,
+    height: 128,
+    borderRadius: 22,
     overflow: 'hidden',
-    padding: 20,
+    padding: 14,
     justifyContent: 'space-between',
   },
   header: {
@@ -126,20 +126,20 @@ const styles = StyleSheet.create({
     height: 28,
   },
   personIcon: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   name: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '700',
-    marginTop: 12,
+    marginTop: 8,
   },
   weeks: {
-    fontSize: 16,
-    marginTop: 4,
+    fontSize: 14,
+    marginTop: 2,
   },
 });
