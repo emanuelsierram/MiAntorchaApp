@@ -9,7 +9,7 @@ import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { EstudiosBiblicosService } from '@/src/services/estudios-biblicos.service';
 import { SessionService } from '@/src/services/session.service';
 import { CreateStudyRequest } from '@/src/types/study';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 
 export default function EstudioScreen() {
@@ -19,8 +19,6 @@ export default function EstudioScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isAddingStudy, setIsAddingStudy] = useState(false);
   const [deletingStudyId, setDeletingStudyId] = useState<string | null>(null);
-  const formRef = useRef<ScrollView>(null);
-
   useEffect(() => {
     let isMounted = true;
 
@@ -115,10 +113,6 @@ export default function EstudioScreen() {
     }
   };
 
-  const handleNewStudent = () => {
-    formRef.current?.scrollToEnd({ animated: true });
-  };
-
   const isDark = colorScheme === 'dark';
   const screenBg = isDark ? '#0F172A' : '#F8FAFC';
 
@@ -135,7 +129,6 @@ export default function EstudioScreen() {
 
       {/* Cuerpo principal con scroll y solapamiento elegante */}
       <ScrollView 
-        ref={formRef}
         style={[styles.bodyScroll, { backgroundColor: screenBg }]} 
         contentContainerStyle={styles.bodyContent} 
         showsVerticalScrollIndicator={false}
@@ -150,7 +143,6 @@ export default function EstudioScreen() {
         ) : (
           <StudyStudentsCarousel
             students={students}
-            onNewStudent={handleNewStudent}
             onDeleteStudent={handleDeleteStudy}
             deletingStudentId={deletingStudyId}
           />

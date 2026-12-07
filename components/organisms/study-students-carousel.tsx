@@ -1,4 +1,3 @@
-import { NewStudentCard } from '@/components/molecules/new-student-card';
 import { StudentInfoCard } from '@/components/molecules/student-info-card';
 import React from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
@@ -11,7 +10,6 @@ export interface StudyStudent {
 
 interface StudyStudentsCarouselProps {
   students: StudyStudent[];
-  onNewStudent: () => void;
   onStudentPress?: (student: StudyStudent) => void;
   onDeleteStudent?: (student: StudyStudent) => void | Promise<void>;
   deletingStudentId?: string | null;
@@ -19,7 +17,6 @@ interface StudyStudentsCarouselProps {
 
 export function StudyStudentsCarousel({
   students,
-  onNewStudent,
   onStudentPress,
   onDeleteStudent,
   deletingStudentId = null,
@@ -30,7 +27,6 @@ export function StudyStudentsCarousel({
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.content}
     >
-      <NewStudentCard onPress={onNewStudent} />
       {students.map((student) => (
         <StudentInfoCard
           key={student.id}
