@@ -52,10 +52,9 @@ Las moléculas agrupan átomos para resolver una interacción o pieza visual con
 | `ActionCard` | Tarjeta de acción | `components/molecules/action-card.tsx` | Tarjeta pulsable con icono, título, subtítulo, flecha y variantes para menú lateral. |
 | `ActivityCard` | Tarjeta de actividad | `components/molecules/activity-card.tsx` | Muestra una actividad, su estado completado y permite alternarlo. |
 | `EmptyState` | Estado vacío | `components/molecules/empty-state.tsx` | Comunica que una colección no tiene registros y muestra un mensaje orientativo. |
-| `FormHeader` | Encabezado de formulario | `components/molecules/form-header.tsx` | Encabezado reutilizable para formularios y secciones con una acción opcional. |
 | `FormInputField` | Campo de entrada de formulario | `components/molecules/form-input-field.tsx` | Campo con etiqueta, icono, entrada de texto y configuración de teclado. |
 | `GoalProgressRow` | Fila de progreso de meta | `components/molecules/goal-progress-row.tsx` | Muestra una meta, sus valores actual/total y una barra de progreso. |
-| `SectionHeader` | Encabezado de sección | `components/molecules/section-header.tsx` | Título de sección con icono y acción opcional a la derecha. |
+| `SectionHeader` | Encabezado de sección | `components/molecules/section-header.tsx` | Título de sección con icono y acción opcional a la derecha; usa el color primario por defecto y permite configurar color y fondo del icono derecho. |
 | `StudentInfoCard` | Tarjeta de información del alumno | `components/molecules/student-info-card.tsx` | Muestra el nombre y las semanas de un alumno dentro del carrusel de estudios. |
 | `StudyInfoRow` | Fila de información del estudiante | `components/molecules/study-info-row.tsx` | Presenta una etiqueta y un dato del estudiante, con soporte de edición local. |
 | `StudyLessonRow` | Fila de lección | `components/molecules/study-lesson-row.tsx` | Muestra lección, fecha, observación y un chevron decorativo; no tiene acción. |
@@ -117,10 +116,10 @@ TorchBottomSheet
 StudyDetailsTemplate
 ├── TopNavBar
 ├── StudyDetailsCard
-│   ├── FormHeader
+│   ├── SectionHeader
 │   └── StudyInfoRow
 └── StudyLessonsTable
-    ├── FormHeader
+    ├── SectionHeader
     └── StudyLessonRow
 ```
 
@@ -130,13 +129,13 @@ Esta tabla muestra las moléculas que cada organismo compone directamente. Los �
 
 | Organismo / Organism | Nombre funcional (ES) | Moléculas / Molecules que utiliza |
 |---|---|---|
-| `AddStudyForm` | Formulario para agregar estudio | `FormHeader` (Encabezado de formulario), `FormInputField` (Campo de entrada de formulario). |
+| `AddStudyForm` | Formulario para agregar estudio | `SectionHeader` (Encabezado de sección), `FormInputField` (Campo de entrada de formulario). |
 | `GoalsList` | Lista de metas | `GoalProgressRow` (Fila de progreso de meta). |
 | `WeeklyActivitiesList` | Lista de actividades semanales | `ActivityCard` (Tarjeta de actividad). |
 | `MenuDrawer` | Menú lateral | `ActionCard` (Tarjeta de acción). |
 | `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `StudentInfoCard` (Tarjeta de información del alumno). |
-| `StudyDetailsCard` | Información del estudiante | `FormHeader` (Encabezado con acción de edición), `StudyInfoRow` (Fila de datos). |
-| `StudyLessonsTable` | Historial de lecciones | `FormHeader` (Encabezado de sección), `StudyLessonRow` (Fila informativa). |
+| `StudyDetailsCard` | Información del estudiante | `SectionHeader` (Encabezado con acción de edición), `StudyInfoRow` (Fila de datos). |
+| `StudyLessonsTable` | Historial de lecciones | `SectionHeader` (Encabezado de sección), `StudyLessonRow` (Fila informativa). |
 | `TopNavBar` | Barra de navegación superior | No utiliza moléculas; compone directamente átomos y elementos nativos. |
 | `ModoApariencia` | Selector de modo de apariencia | No utiliza moléculas; compone directamente `Icon` y controles nativos. |
 
@@ -149,7 +148,6 @@ Como referencia de la composición completa, estas son las dependencias atómica
 | `ActionCard` | `CircularIcon`, `IconSymbol`. |
 | `ActivityCard` | `Checkbox`, `ThemedText`. |
 | `EmptyState` | `CircularIcon`, `IconSymbol`, `ThemedText`. |
-| `FormHeader` | `CircularIcon`, `IconSymbol`, `ThemedText`. |
 | `FormInputField` | `IconSymbol`. |
 | `GoalProgressRow` | `CircularIcon`, `IconSymbol`, `ProgressBar`, `ThemedText`. |
 | `SectionHeader` | `IconSymbol`, `ThemedText`. |

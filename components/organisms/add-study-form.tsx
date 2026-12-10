@@ -1,6 +1,6 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
-import { FormHeader } from '@/components/molecules/form-header';
 import { FormInputField } from '@/components/molecules/form-input-field';
+import { SectionHeader } from '@/components/molecules/section-header';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -87,7 +87,7 @@ export function AddStudyForm({ onSubmit }: AddStudyFormProps) {
   return (
     <View style={[styles.cardContainer, { backgroundColor: cardBg, borderColor: cardBorder }]}>
       {/* Cabecera del formulario */}
-      <FormHeader title="Agregar un estudio bíblico" />
+      <SectionHeader title="Agregar un estudio bíblico" iconName="book.fill" />
 
       {/* Campos de entrada */}
       <FormInputField

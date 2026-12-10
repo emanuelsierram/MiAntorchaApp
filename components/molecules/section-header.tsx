@@ -8,11 +8,21 @@ interface SectionHeaderProps {
   title: string;
   iconName: React.ComponentProps<typeof IconSymbol>['name'];
   rightIconName?: React.ComponentProps<typeof IconSymbol>['name'];
+  rightIconColor?: string;
+  rightIconBackgroundColor?: string;
   onRightIconPress?: () => void;
 }
 
-export function SectionHeader({ title, iconName, rightIconName, onRightIconPress }: SectionHeaderProps) {
+export function SectionHeader({
+  title,
+  iconName,
+  rightIconName,
+  rightIconColor,
+  rightIconBackgroundColor,
+  onRightIconPress,
+}: SectionHeaderProps) {
   const tintColor = useThemeColor({}, 'tint');
+  const resolvedRightIconColor = rightIconColor ?? tintColor;
 
   return (
     <View style={styles.container}>
@@ -25,8 +35,13 @@ export function SectionHeader({ title, iconName, rightIconName, onRightIconPress
       </ThemedText>
       
       {rightIconName && (
-        <TouchableOpacity onPress={onRightIconPress} disabled={!onRightIconPress} style={styles.rightIcon}>
-          <IconSymbol name={rightIconName} size={24} color="#374151" />
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={onRightIconPress}
+          disabled={!onRightIconPress}
+          style={[styles.rightIcon, { backgroundColor: rightIconBackgroundColor ?? 'transparent' }]}
+        >
+          <IconSymbol name={rightIconName} size={22} color={resolvedRightIconColor} />
         </TouchableOpacity>
       )}
     </View>
@@ -52,6 +67,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   rightIcon: {
-    padding: 4,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   }
 });

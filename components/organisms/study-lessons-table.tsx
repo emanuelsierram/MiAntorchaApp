@@ -1,4 +1,4 @@
-import { FormHeader } from '@/components/molecules/form-header';
+import { SectionHeader } from '@/components/molecules/section-header';
 import { StudyLessonRow } from '@/components/molecules/study-lesson-row';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
@@ -32,7 +32,7 @@ export function StudyLessonsTable({ lessons }: StudyLessonsTableProps) {
         borderColor: isDark ? '#334155' : '#F1F5F9',
       },
     ]}>
-      <FormHeader title="Historial de lecciones" />
+      <SectionHeader title="Historial de lecciones" iconName="book.fill" />
       <View style={[styles.columnHeader, { backgroundColor: isDark ? '#172554' : '#EEF4FF' }]}>
         <Text style={[styles.lessonColumn, styles.headerText, { color: isDark ? '#DBEAFE' : '#1E3A70' }]}>Lección</Text>
         <Text style={[styles.dateColumn, styles.headerText, { color: isDark ? '#DBEAFE' : '#1E3A70' }]}>Fecha</Text>

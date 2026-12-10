@@ -1,4 +1,4 @@
-import { FormHeader } from '@/components/molecules/form-header';
+import { SectionHeader } from '@/components/molecules/section-header';
 import { StudyInfoRow } from '@/components/molecules/study-info-row';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { StudyStudentDetails } from '@/src/types/study';
@@ -27,11 +27,13 @@ export function StudyDetailsCard({
         borderColor: isDark ? '#334155' : '#F1F5F9',
       },
     ]}>
-      <FormHeader
+      <SectionHeader
         title="Información del estudiante"
-        actionIconName={isEditing ? 'checkmark' : 'pencil'}
-        actionAccessibilityLabel={isEditing ? 'Guardar cambios' : 'Editar información'}
-        onActionPress={onToggleEditing}
+        iconName="book.fill"
+        rightIconName={isEditing ? 'checkmark' : 'pencil'}
+        rightIconColor={isEditing ? '#16A34A' : undefined}
+        rightIconBackgroundColor={isEditing ? '#DCFCE7' : undefined}
+        onRightIconPress={onToggleEditing}
       />
 
       <StudyInfoRow
