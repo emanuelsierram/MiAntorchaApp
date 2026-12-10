@@ -2,7 +2,6 @@ import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { ThemedText } from '@/components/atoms/themed-text';
 import { ActivityCard } from '@/components/molecules/activity-card';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
-import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 export interface ActivityItem {
@@ -11,7 +10,6 @@ export interface ActivityItem {
   dayShort: string;
   title: string;
   isCompleted: boolean;
-  iconName: React.ComponentProps<typeof IconSymbol>['name'];
 }
 
 interface WeeklyActivitiesListProps {
@@ -73,7 +71,6 @@ export function WeeklyActivitiesList({ activities, onToggleActivity }: WeeklyAct
               <ActivityCard 
                 title={activity.title}
                 isCompleted={activity.isCompleted}
-                actionIconName={activity.iconName}
                 onToggle={() => onToggleActivity(activity.id)}
               />
             </View>

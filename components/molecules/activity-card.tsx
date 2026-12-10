@@ -1,28 +1,21 @@
 import { Checkbox } from '@/components/atoms/checkbox';
-import { CircularIcon } from '@/components/atoms/circular-icon';
-import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { ThemedText } from '@/components/atoms/themed-text';
-import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
-import React from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 
 interface ActivityCardProps {
   title: string;
   isCompleted: boolean;
   onToggle: () => void;
-  actionIconName: React.ComponentProps<typeof IconSymbol>['name'];
 }
 
-export function ActivityCard({ title, isCompleted, onToggle, actionIconName }: ActivityCardProps) {
-  const tintColor = useThemeColor({}, 'tint');
+export function ActivityCard({ title, isCompleted, onToggle }: ActivityCardProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
   const cardBg = isDark ? '#1E293B' : '#FFFFFF';
   const cardBorder = isDark ? '#334155' : '#F3F4F6';
   const titleColor = isDark ? '#ECEDEE' : '#374151';
-  const iconBg = isDark ? 'rgba(59, 130, 246, 0.15)' : '#F0F8FF';
 
   return (
     <TouchableOpacity 
@@ -39,13 +32,6 @@ export function ActivityCard({ title, isCompleted, onToggle, actionIconName }: A
       <ThemedText style={[styles.title, { color: titleColor }]} type="default">
         {title}
       </ThemedText>
-      
-      <CircularIcon 
-        name={actionIconName} 
-        size={20} 
-        iconColor={tintColor} 
-        backgroundColor={iconBg}
-      />
     </TouchableOpacity>
   );
 }

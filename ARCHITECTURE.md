@@ -80,7 +80,7 @@ Los organismos componen moléculas y átomos para representar bloques funcionale
 
 - `StudyFormData`: datos capturados por `AddStudyForm`.
 - `StudyStudent`: identificador, nombre y semanas mostradas para un alumno en `StudyStudentsCarousel`.
-- `ActivityItem`: identificador, día, título, icono y estado de una actividad.
+- `ActivityItem`: identificador, día, título y estado de una actividad.
 - `GoalItem`: identificador, título, icono y valores actual/total de una meta.
 - `StudyStudentDetails`: datos de presentación del estudiante mostrado en el detalle.
 - `StudyLessonRequest` y `StudyLessonResponse`: contratos futuros para registrar y representar lecciones; por ahora el detalle usa registros mock sin llamadas a la API.
@@ -147,7 +147,7 @@ Como referencia de la composición completa, estas son las dependencias atómica
 | Molécula / Molecule | Átomos / Atoms que utiliza |
 |---|---|
 | `ActionCard` | `CircularIcon`, `IconSymbol`. |
-| `ActivityCard` | `Checkbox`, `CircularIcon`, `IconSymbol`, `ThemedText`. |
+| `ActivityCard` | `Checkbox`, `ThemedText`. |
 | `EmptyState` | `CircularIcon`, `IconSymbol`, `ThemedText`. |
 | `FormHeader` | `CircularIcon`, `IconSymbol`, `ThemedText`. |
 | `FormInputField` | `IconSymbol`. |
