@@ -1,4 +1,5 @@
 import { StudyDetailsCard } from '@/components/organisms/study-details-card';
+import { AddLessonFormData, AddLessonModal } from '@/components/organisms/add-lesson-modal';
 import { StudyLessonsTable } from '@/components/organisms/study-lessons-table';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import { StatusToast, StatusToastVariant } from '@/components/molecules/status-toast';
@@ -19,21 +20,43 @@ interface StudyDetailsNotification {
 interface StudyDetailsTemplateProps {
   details: StudyStudentDetails;
   lessons: StudyLessonResponse[];
+  isLoadingLessons: boolean;
+  lessonLoadError: string | null;
+  canRegisterLesson: boolean;
+  isRegisteringLesson: boolean;
+  nextLessonNumber: number;
   isEditing: boolean;
+  isAddLessonVisible: boolean;
+  lessonSubmitError: string | null;
   notification?: StudyDetailsNotification | null;
   onBack: () => void;
   onToggleEditing: () => void;
   onChangeField: (field: keyof StudyStudentDetails, value: string) => void;
+  onOpenAddLesson: () => void;
+  onCloseAddLesson: () => void;
+  onAddLesson: (data: AddLessonFormData) => Promise<boolean>;
+  onRetryLessons: () => void;
 }
 
 export function StudyDetailsTemplate({
   details,
   lessons,
+  isLoadingLessons,
+  lessonLoadError,
+  canRegisterLesson,
+  isRegisteringLesson,
+  nextLessonNumber,
   isEditing,
+  isAddLessonVisible,
+  lessonSubmitError,
   notification = null,
   onBack,
   onToggleEditing,
   onChangeField,
+  onOpenAddLesson,
+  onCloseAddLesson,
+  onAddLesson,
+  onRetryLessons,
 }: StudyDetailsTemplateProps) {
   const isDark = useColorScheme() === 'dark';
   const backgroundColor = isDark ? '#0F172A' : '#F8FAFC';
@@ -64,8 +87,24 @@ export function StudyDetailsTemplate({
           onToggleEditing={onToggleEditing}
           onChangeField={onChangeField}
         />
-        <StudyLessonsTable lessons={lessons} />
+        <StudyLessonsTable
+          lessons={lessons}
+          isLoading={isLoadingLessons}
+          loadError={lessonLoadError}
+          canRegisterLesson={canRegisterLesson}
+          isRegisteringLesson={isRegisteringLesson}
+          onRegisterLesson={onOpenAddLesson}
+          onRetryLoad={onRetryLessons}
+        />
       </ScrollView>
+      <AddLessonModal
+        visible={isAddLessonVisible}
+        lessonNumber={nextLessonNumber}
+        isSubmitting={isRegisteringLesson}
+        submitError={lessonSubmitError}
+        onClose={onCloseAddLesson}
+        onSubmit={onAddLesson}
+      />
       {notification && topNavBarHeight > 0 && (
         <StatusToast
           key={`${notification.variant}-${notification.title}-${notification.message}`}

@@ -1,10 +1,9 @@
 // Fallback for using MaterialIcons on Android and web.
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { SymbolViewProps, SymbolWeight } from 'expo-symbols';
+import { SymbolWeight } from 'expo-symbols';
 import { ComponentProps } from 'react';
 import { OpaqueColorValue, type StyleProp, type TextStyle } from 'react-native';
 
-type IconMapping = Record<SymbolViewProps['name'], ComponentProps<typeof MaterialIcons>['name']>;
 type IconSymbolName = keyof typeof MAPPING;
 
 /**
@@ -17,6 +16,7 @@ const MAPPING = {
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
   'chevron.left': 'chevron-left',
+  'xmark': 'close',
 
   // ==========================================
   // NUEVOS ÍCONOS PARA MI ANTORCHA APP
@@ -44,6 +44,7 @@ const MAPPING = {
   'book': 'book',
   'book.circle': 'local-library',
   'person.2.fill': 'people',
+  'text.bubble.fill': 'chat',
 
   // Nuevos íconos del formulario de estudios bíblicos
   'person': 'person',
@@ -62,7 +63,7 @@ const MAPPING = {
   'star.fill': 'star',
   'envelope.fill': 'mail',
   'rectangle.portrait.and.arrow.right': 'logout',
-} as unknown as IconMapping;
+} satisfies Record<string, ComponentProps<typeof MaterialIcons>['name']>;
 
 export function IconSymbol({
   name,

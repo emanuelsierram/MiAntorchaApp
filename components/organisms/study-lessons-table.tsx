@@ -4,10 +4,16 @@ import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { StudyLessonResponse } from '@/src/types/study';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface StudyLessonsTableProps {
   lessons: StudyLessonResponse[];
+  isLoading: boolean;
+  loadError: string | null;
+  canRegisterLesson: boolean;
+  isRegisteringLesson: boolean;
+  onRegisterLesson: () => void;
+  onRetryLoad: () => void;
 }
 
 function formatLessonDate(dateTime: string) {
@@ -20,7 +26,15 @@ function formatLessonDate(dateTime: string) {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
 }
 
-export function StudyLessonsTable({ lessons }: StudyLessonsTableProps) {
+export function StudyLessonsTable({
+  lessons,
+  isLoading,
+  loadError,
+  canRegisterLesson,
+  isRegisteringLesson,
+  onRegisterLesson,
+  onRetryLoad,
+}: StudyLessonsTableProps) {
   const isDark = useColorScheme() === 'dark';
   const tintColor = useThemeColor({}, 'tint');
 
@@ -39,20 +53,47 @@ export function StudyLessonsTable({ lessons }: StudyLessonsTableProps) {
         <Text style={[styles.observationColumn, styles.headerText, { color: isDark ? '#DBEAFE' : '#1E3A70' }]}>Observación</Text>
         <View style={styles.arrowSpacer} />
       </View>
-      {lessons.map((lesson) => (
-        <StudyLessonRow
-          key={lesson.id}
-          lesson={lesson.contadorSemana}
-          date={formatLessonDate(lesson.fechaEstudio)}
-          observation={lesson.observacion}
-        />
-      ))}
+      {isLoading ? (
+        <View style={styles.stateContainer}>
+          <ActivityIndicator color={tintColor} />
+          <Text style={[styles.stateText, { color: isDark ? '#CBD5E1' : '#64748B' }]}>
+            Cargando lecciones...
+          </Text>
+        </View>
+      ) : loadError ? (
+        <View style={styles.stateContainer}>
+          <Text style={styles.errorText}>{loadError}</Text>
+          <TouchableOpacity accessibilityRole="button" onPress={onRetryLoad} style={styles.retryButton}>
+            <Text style={[styles.retryText, { color: tintColor }]}>Reintentar</Text>
+          </TouchableOpacity>
+        </View>
+      ) : lessons.length === 0 ? (
+        <Text style={[styles.emptyText, { color: isDark ? '#CBD5E1' : '#64748B' }]}>
+          Aún no hay lecciones registradas.
+        </Text>
+      ) : (
+        lessons.map((lesson) => (
+          <StudyLessonRow
+            key={lesson.id}
+            lesson={lesson.contadorSemana}
+            date={formatLessonDate(lesson.fechaEstudio)}
+            observation={lesson.observacion}
+          />
+        ))
+      )}
       <TouchableOpacity
         accessibilityRole="button"
         activeOpacity={0.8}
-        style={[styles.registerButton, { backgroundColor: tintColor }]}
+        onPress={onRegisterLesson}
+        disabled={!canRegisterLesson}
+        style={[
+          styles.registerButton,
+          { backgroundColor: tintColor, opacity: canRegisterLesson ? 1 : 0.55 },
+        ]}
       >
-        <Text style={styles.registerButtonText}>Registrar Leccion</Text>
+        <Text style={styles.registerButtonText}>
+          {isRegisteringLesson ? 'Registrando...' : 'Registrar Estudio'}
+        </Text>
       </TouchableOpacity>
     </View>
   );
@@ -93,6 +134,32 @@ const styles = StyleSheet.create({
   },
   arrowSpacer: {
     width: 20,
+  },
+  stateContainer: {
+    alignItems: 'center',
+    paddingVertical: 20,
+    gap: 8,
+  },
+  stateText: {
+    fontSize: 14,
+  },
+  errorText: {
+    color: '#B91C1C',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  retryButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  retryText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  emptyText: {
+    fontSize: 14,
+    paddingVertical: 20,
+    textAlign: 'center',
   },
   registerButton: {
     minHeight: 50,

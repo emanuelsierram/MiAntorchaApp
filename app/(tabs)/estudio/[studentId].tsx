@@ -1,16 +1,19 @@
+import { AddLessonFormData } from '@/components/organisms/add-lesson-modal';
 import { StudyDetailsTemplate } from '@/components/templates/study-details-template';
 import { useAlert } from '@/src/context/alert-context';
 import { EstudiosBiblicosService } from '@/src/services/estudios-biblicos.service';
 import { SessionService } from '@/src/services/session.service';
-import { StudyLessonResponse, StudyStudentDetails, UpdateStudyRequest } from '@/src/types/study';
+import { StudyLessonRequest, StudyLessonResponse, StudyStudentDetails, UpdateStudyRequest } from '@/src/types/study';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface UpdateToast {
   title: string;
   text: string;
   isError: boolean;
 }
+
+const LESSON_ACTIVITY_ID = 99;
 
 function getFirstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -19,6 +22,11 @@ function getFirstParam(value: string | string[] | undefined) {
 function getLessonNumber(weeks: string | undefined) {
   const match = weeks?.match(/(\d+)\s*\/\s*(\d+)/);
   return match ? match[1] : '1';
+}
+
+function formatDateForRequest(date: Date) {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T00:00:00`;
 }
 
 export default function StudyStudentDetailsScreen() {
@@ -61,32 +69,57 @@ export default function StudyStudentDetailsScreen() {
     totalLessons: '20',
   }));
   const originalDetails = useRef(details);
-  const [lessons] = useState<StudyLessonResponse[]>([
-    {
-      id: 1,
-      contadorSemana: 1,
-      idEstudioBiblico: Number(studentId) || 9,
-      fechaEstudio: '2026-07-17T10:00:00',
-      observacion: 'Estudio',
-      idActividad: 99,
-    },
-    {
-      id: 2,
-      contadorSemana: 2,
-      idEstudioBiblico: Number(studentId) || 9,
-      fechaEstudio: '2026-07-24T10:00:00',
-      observacion: 'Lección nueva',
-      idActividad: 99,
-    },
-    {
-      id: 3,
-      contadorSemana: 3,
-      idEstudioBiblico: Number(studentId) || 9,
-      fechaEstudio: '2026-07-31T10:00:00',
-      observacion: 'Repaso bíblico',
-      idActividad: 99,
-    },
-  ]);
+  const [lessons, setLessons] = useState<StudyLessonResponse[]>([]);
+  const [isLoadingLessons, setIsLoadingLessons] = useState(true);
+  const [hasLoadedLessons, setHasLoadedLessons] = useState(false);
+  const [lessonLoadError, setLessonLoadError] = useState<string | null>(null);
+  const [isAddLessonVisible, setIsAddLessonVisible] = useState(false);
+  const [isCreatingLesson, setIsCreatingLesson] = useState(false);
+  const [lessonSubmitError, setLessonSubmitError] = useState<string | null>(null);
+
+  const loadLessons = useCallback(async () => {
+    setIsLoadingLessons(true);
+    setLessonLoadError(null);
+    try {
+      const fetchedLessons = await EstudiosBiblicosService.getLessons(studentId);
+      setLessons(fetchedLessons);
+      setHasLoadedLessons(true);
+    } catch (error) {
+      console.error('Error al consultar las lecciones del estudio bíblico:', error);
+      setHasLoadedLessons(false);
+      setLessonLoadError(error instanceof Error ? error.message : 'Intenta nuevamente.');
+    } finally {
+      setIsLoadingLessons(false);
+    }
+  }, [studentId]);
+
+  useEffect(() => {
+    let isCurrent = true;
+    EstudiosBiblicosService.getLessons(studentId)
+      .then((fetchedLessons) => {
+        if (!isCurrent) return;
+        setLessons(fetchedLessons);
+        setHasLoadedLessons(true);
+      })
+      .catch((error: unknown) => {
+        if (!isCurrent) return;
+        console.error('Error al consultar las lecciones del estudio bíblico:', error);
+        setHasLoadedLessons(false);
+        setLessonLoadError(error instanceof Error ? error.message : 'Intenta nuevamente.');
+      })
+      .finally(() => {
+        if (isCurrent) setIsLoadingLessons(false);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [studentId]);
+
+  const nextLessonNumber = lessons.reduce(
+    (maxLesson, lesson) => Math.max(maxLesson, lesson.contadorSemana),
+    0,
+  ) + 1;
 
   const updateDetail = (field: keyof StudyStudentDetails, value: string) => {
     setDetails((currentDetails) => ({ ...currentDetails, [field]: value }));
@@ -190,13 +223,75 @@ export default function StudyStudentDetailsScreen() {
     });
   };
 
+  const handleAddLesson = async ({ date, observation }: AddLessonFormData) => {
+    setLessonSubmitError(null);
+    const studyId = Number(studentId);
+    if (!Number.isSafeInteger(studyId) || studyId <= 0) {
+      setLessonSubmitError('El estudio bíblico no tiene un identificador válido.');
+      setUpdateToast({
+        title: 'No se pudo registrar la lección',
+        text: 'El estudio bíblico no tiene un identificador válido.',
+        isError: true,
+      });
+      return false;
+    }
+
+    const lessonRequest: StudyLessonRequest = {
+      contadorSemana: nextLessonNumber,
+      idEstudioBiblico: studyId,
+      fechaEstudio: formatDateForRequest(date),
+      observacion: observation,
+      idActividad: LESSON_ACTIVITY_ID,
+    };
+
+    setIsCreatingLesson(true);
+    try {
+      await EstudiosBiblicosService.createLesson(lessonRequest);
+      setLessons((currentLessons) => [
+        ...currentLessons,
+        { ...lessonRequest, id: -Date.now() },
+      ]);
+      setDetails((currentDetails) => ({
+        ...currentDetails,
+        currentLesson: String(lessonRequest.contadorSemana),
+      }));
+      setIsAddLessonVisible(false);
+      setUpdateToast({
+        title: 'Lección registrada',
+        text: 'La lección se agregó correctamente.',
+        isError: false,
+      });
+      await loadLessons();
+      return true;
+    } catch (error) {
+      console.error('Error al registrar la lección del estudio bíblico:', error);
+      const message = error instanceof Error ? error.message : 'Intenta nuevamente.';
+      setLessonSubmitError(message);
+      setUpdateToast({
+        title: 'No se pudo registrar la lección',
+        text: message,
+        isError: true,
+      });
+      return false;
+    } finally {
+      setIsCreatingLesson(false);
+    }
+  };
+
   const dismissToast = useCallback(() => setUpdateToast(null), []);
 
   return (
     <StudyDetailsTemplate
       details={details}
       lessons={lessons}
+      isLoadingLessons={isLoadingLessons}
+      lessonLoadError={lessonLoadError}
+      canRegisterLesson={hasLoadedLessons && !isCreatingLesson}
+      isRegisteringLesson={isCreatingLesson}
+      nextLessonNumber={nextLessonNumber}
       isEditing={isEditing}
+      isAddLessonVisible={isAddLessonVisible}
+      lessonSubmitError={lessonSubmitError}
       notification={updateToast ? {
         title: updateToast.title,
         message: updateToast.text,
@@ -206,6 +301,16 @@ export default function StudyStudentDetailsScreen() {
       onBack={() => router.back()}
       onToggleEditing={handleEditAction}
       onChangeField={updateDetail}
+      onOpenAddLesson={() => {
+        setLessonSubmitError(null);
+        setIsAddLessonVisible(true);
+      }}
+      onCloseAddLesson={() => {
+        setLessonSubmitError(null);
+        setIsAddLessonVisible(false);
+      }}
+      onAddLesson={handleAddLesson}
+      onRetryLessons={loadLessons}
     />
   );
 }

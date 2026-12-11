@@ -56,6 +56,8 @@ Las moléculas agrupan átomos para resolver una interacción o pieza visual con
 | `GoalProgressRow` | Fila de progreso de meta | `components/molecules/goal-progress-row.tsx` | Muestra una meta, sus valores actual/total y una barra de progreso. |
 | `SectionHeader` | Encabezado de sección | `components/molecules/section-header.tsx` | Título de sección con icono y acción opcional a la derecha; usa el color primario por defecto y permite configurar color y fondo del icono derecho. |
 | `StatusToast` | Notificación temporal de estado | `components/molecules/status-toast.tsx` | Muestra un mensaje de éxito o error con barra de progreso y cierre automático tras cinco segundos. |
+| `StudyLessonDateField` | Campo de fecha de lección | `components/molecules/study-lesson-date-field.tsx` | Presenta y valida visualmente la fecha seleccionada para registrar una lección. |
+| `StudyLessonObservationField` | Campo de observación de lección | `components/molecules/study-lesson-observation-field.tsx` | Captura una observación opcional de hasta 200 caracteres con contador. |
 | `StudentInfoCard` | Tarjeta de información del alumno | `components/molecules/student-info-card.tsx` | Muestra el nombre y las semanas de un alumno dentro del carrusel de estudios. |
 | `StudyInfoRow` | Fila de información del estudiante | `components/molecules/study-info-row.tsx` | Presenta una etiqueta y un dato del estudiante; admite edición de texto y una acción para valores como fechas. |
 | `StudyLessonRow` | Fila de lección | `components/molecules/study-lesson-row.tsx` | Muestra lección, fecha, observación y un chevron decorativo; no tiene acción. |
@@ -69,12 +71,13 @@ Los organismos componen moléculas y átomos para representar bloques funcionale
 | `TopNavBar` | Barra de navegación superior | `components/organisms/top-nav-bar.tsx` | Encabezado de pantalla con título, acceso al menú y acciones de navegación. |
 | `MenuDrawer` | Menú lateral | `components/organisms/menu-drawer.tsx` | Menú de perfil y accesos a estudio, visitas, metas, información, seguridad y configuración. |
 | `AddStudyForm` | Formulario para agregar estudio | `components/organisms/add-study-form.tsx` | Captura los datos de un nuevo estudio bíblico y notifica el envío mediante `StudyFormData`. |
+| `AddLessonModal` | Modal para agregar lección | `components/organisms/add-lesson-modal.tsx` | Captura la fecha y observación opcional de una lección y entrega `AddLessonFormData` al template. |
 | `WeeklyActivitiesList` | Lista de actividades semanales | `components/organisms/weekly-activities-list.tsx` | Agrupa actividades por día y permite marcar/desmarcar cada actividad. |
 | `GoalsList` | Lista de metas | `components/organisms/goals-list.tsx` | Renderiza las metas del usuario usando filas de progreso. |
 | `ModoApariencia` | Selector de modo de apariencia | `components/organisms/appearance-mode.tsx` | Permite seleccionar apariencia clara, oscura o del sistema. |
 | `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `components/organisms/study-students-carousel.tsx` | Muestra las tarjetas de información de los alumnos asignados en un carrusel horizontal. |
 | `StudyDetailsCard` | Información del estudiante | `components/organisms/study-details-card.tsx` | Permite editar los datos personales, la frecuencia y la fecha de realización del alumno; la lección actual permanece de solo lectura. |
-| `StudyLessonsTable` | Historial de lecciones | `components/organisms/study-lessons-table.tsx` | Presenta las lecciones mock en una tabla sin acciones por fila y muestra el botón sin acción para registrar una lección. |
+| `StudyLessonsTable` | Historial de lecciones | `components/organisms/study-lessons-table.tsx` | Presenta las lecciones consultadas a la API, comunica estados de carga/vacío/error y permite iniciar el registro. |
 
 ### Tipos de dominio exportados desde organismos
 
@@ -83,7 +86,7 @@ Los organismos componen moléculas y átomos para representar bloques funcionale
 - `ActivityItem`: identificador, día, título y estado de una actividad.
 - `GoalItem`: identificador, título, icono y valores actual/total de una meta.
 - `StudyStudentDetails`: datos editables del estudiante, incluyendo frecuencia y fecha de realización, más la lección actual de solo lectura.
-- `StudyLessonRequest` y `StudyLessonResponse`: contratos futuros para registrar y representar lecciones; por ahora el detalle usa registros mock sin llamadas a la API.
+- `StudyLessonRequest` y `StudyLessonResponse`: contratos para registrar y representar lecciones consultadas desde la API.
 
 ## 5. Templates / Plantillas
 
@@ -92,7 +95,7 @@ Los templates definen una composición de alto nivel que puede recibir datos y c
 | Nombre técnico (EN) | Nombre funcional (ES) | Archivo | Responsabilidad |
 |---|---|---|---|
 | `TorchBottomSheet` | Hoja inferior de la antorcha | `components/templates/torch-bottom-sheet.tsx` | Composición principal de la hoja inferior; integra actividades semanales y metas, y expone el cambio de estado de una actividad. |
-| `StudyDetailsTemplate` | Plantilla de detalle de estudio | `components/templates/study-details-template.tsx` | Compone el encabezado `TopNavBar` con retorno, la información editable del alumno, el historial de lecciones y la notificación de estado opcional. |
+| `StudyDetailsTemplate` | Plantilla de detalle de estudio | `components/templates/study-details-template.tsx` | Compone el encabezado `TopNavBar` con retorno, la información editable del alumno, el historial de lecciones, el modal de registro y la notificación opcional. |
 
 ### Composición interna del template
 
@@ -120,9 +123,12 @@ StudyDetailsTemplate
 ├── StudyDetailsCard
 │   ├── SectionHeader
 │   └── StudyInfoRow
-└── StudyLessonsTable
-    ├── SectionHeader
-    └── StudyLessonRow
+├── StudyLessonsTable
+│   ├── SectionHeader
+│   └── StudyLessonRow
+└── AddLessonModal
+    ├── StudyLessonDateField
+    └── StudyLessonObservationField
 ```
 
 ## 5.1 Dependencias de moléculas por organismo
@@ -132,6 +138,7 @@ Esta tabla muestra las moléculas que cada organismo compone directamente. Los �
 | Organismo / Organism | Nombre funcional (ES) | Moléculas / Molecules que utiliza |
 |---|---|---|
 | `AddStudyForm` | Formulario para agregar estudio | `SectionHeader` (Encabezado de sección), `FormInputField` (Campo de entrada de formulario). |
+| `AddLessonModal` | Modal para agregar lección | `StudyLessonDateField` (Fecha de lección), `StudyLessonObservationField` (Observación de lección), `IconSymbol` (Icono de cierre y persona). |
 | `GoalsList` | Lista de metas | `GoalProgressRow` (Fila de progreso de meta). |
 | `WeeklyActivitiesList` | Lista de actividades semanales | `ActivityCard` (Tarjeta de actividad). |
 | `MenuDrawer` | Menú lateral | `ActionCard` (Tarjeta de acción). |
@@ -154,6 +161,8 @@ Como referencia de la composición completa, estas son las dependencias atómica
 | `GoalProgressRow` | `CircularIcon`, `IconSymbol`, `ProgressBar`, `ThemedText`. |
 | `SectionHeader` | `IconSymbol`, `ThemedText`. |
 | `StatusToast` | Usa vistas y textos nativos de React Native, junto con `Animated`, para mostrar el mensaje y el progreso temporal. |
+| `StudyLessonDateField` | `IconSymbol`. |
+| `StudyLessonObservationField` | `IconSymbol`. |
 | `StudentInfoCard` | `CircularIcon`, `IconSymbol`. |
 | `StudyInfoRow` | `IconSymbol`. |
 | `StudyLessonRow` | `IconSymbol`. |
@@ -167,7 +176,7 @@ Las páginas son rutas de Expo Router. Coordinan datos, navegación y composici�
 | `/login` | `LoginScreen` | Inicio de sesión | `app/login.tsx` | Pantalla de teléfono/PIN; usa `usePinLogin`, `AuthService` y `SessionService`. |
 | `/(tabs)` | `HomeScreen` | Mi Antorcha | `app/(tabs)/index.tsx` | Pantalla principal con animación de cielo, composición visual de la antorcha y `TorchBottomSheet`. Actualmente usa actividades y metas mock en estado local. |
 | `/(tabs)/estudio` | `EstudioScreen` | Mis estudios bíblicos | `app/(tabs)/estudio/index.tsx` | Muestra el estado vacío cuando no hay alumnos asignados; después del primer registro muestra el carrusel, el acceso de búsqueda y el formulario. El envío todavía se gestiona localmente. |
-| `/(tabs)/estudio/[studentId]` | `StudyStudentDetailsScreen` | Detalle del estudio bíblico | `app/(tabs)/estudio/[studentId].tsx` | Muestra los datos del estudiante y su historial de lecciones; permite actualizar los datos personales y presenta el resultado en una notificación temporal. Las filas no tienen acción. |
+| `/(tabs)/estudio/[studentId]` | `StudyStudentDetailsScreen` | Detalle del estudio bíblico | `app/(tabs)/estudio/[studentId].tsx` | Consulta las lecciones del estudio, permite registrarlas y actualizar los datos personales, y presenta el resultado de las operaciones en una notificación temporal. Las filas no tienen acción. |
 | `/(tabs)/actividades` | `TabTwoScreen` | Actividades / Explorar | `app/(tabs)/actividades.tsx` | Actualmente conserva contenido de demostración del template de Expo (`Explore`, acordeones y enlaces); requiere evolución hacia el módulo funcional de actividades. |
 | `/configuration` | `ConfigurationScreen` | Configuración | `app/configuration.tsx` | Ajustes de la aplicación, modo de apariencia y cierre de sesión. |
 | `/modal` | `ModalScreen` | Modal de ejemplo | `app/modal.tsx` | Ruta modal de demostración configurada con presentación modal. |
@@ -189,7 +198,7 @@ El siguiente mapa registra los componentes propios utilizados directamente por c
 | `LoginScreen` (`/login`) | No utiliza componentes propios de `components/`; usa componentes nativos de React Native, `FontAwesome`, `usePinLogin` y `SessionService`. |
 | `HomeScreen` (`/(tabs)`) | `ThemedView` (Contenedor tematizado), `TopNavBar` (Barra de navegación superior), `TorchBottomSheet` (Hoja inferior de la antorcha). `GoalItem` y `ActivityItem` se importan únicamente como tipos. |
 | `EstudioScreen` (`/(tabs)/estudio`) | `TopNavBar`, `EmptyState` (Estado vacío), `StudyStudentsCarousel` (Carrusel de alumnos de estudio), `ActionCard` (Tarjeta de acción), `AddStudyForm` (Formulario para agregar estudio). |
-| `StudyStudentDetailsScreen` (`/(tabs)/estudio/[studentId]`) | `StudyDetailsTemplate` (Plantilla del detalle). |
+| `StudyStudentDetailsScreen` (`/(tabs)/estudio/[studentId]`) | `StudyDetailsTemplate` (Plantilla del detalle); coordina la consulta y el registro de lecciones mediante `EstudiosBiblicosService`. |
 | `TabTwoScreen` (`/(tabs)/actividades`) | `ParallaxScrollView` (Scroll con paralaje), `IconSymbol`, `ThemedText`, `ThemedView`, `ExternalLink` (Enlace externo), `Collapsible` (Sección colapsable). |
 | `ConfigurationScreen` (`/configuration`) | `TopNavBar`, `ModoApariencia` (Selector de modo de apariencia), `ActionCard`. |
 | `ModalScreen` (`/modal`) | `ThemedView`, `ThemedText`. |
@@ -298,8 +307,8 @@ CustomThemeProvider
 | `Study` | Estudio bíblico | `src/types/study.ts` | Modelo normalizado para el servicio y el carrusel; el ID asignado se obtiene de la sesión al actualizar, no de la respuesta del estudio. |
 | `StudyResponse` | Respuesta de estudio bíblico | `src/types/study.ts` | Contrato de respuesta del backend; se transforma a `Study` para las cards y el detalle. |
 | `StudyStudentDetails` | Datos del estudiante para el detalle | `src/types/study.ts` | Modelo editable con datos personales, frecuencia y fecha de realización; contiene también la lección actual, de solo lectura. |
-| `StudyLessonRequest` | Solicitud de registro de lección | `src/types/study.ts` | Contrato futuro para registrar contador, estudio relacionado, fecha, observación y actividad. No se envía a la API en esta historia. |
-| `StudyLessonResponse` | Respuesta de lección | `src/types/study.ts` | Contrato futuro para las filas del historial mock, extendido con el identificador de lección. |
+| `StudyLessonRequest` | Solicitud de registro de lección | `src/types/study.ts` | Datos enviados al endpoint de creación: contador, estudio relacionado, fecha, observación y actividad. |
+| `StudyLessonResponse` | Respuesta de lección | `src/types/study.ts` | Datos validados de la respuesta de consulta, extendidos con el identificador de lección. |
 | `ActivityItem` | Elemento de actividad | `components/organisms/weekly-activities-list.tsx` | Modelo visual de una actividad semanal. |
 | `GoalItem` | Elemento de meta | `components/organisms/goals-list.tsx` | Modelo visual de una meta con progreso. |
 | `ThemeSetting` | Preferencia de tema | `src/context/theme-context.tsx` | Unión `light`, `dark` o `system`. |
@@ -320,7 +329,7 @@ CustomThemeProvider
 
 ### Estudios bíblicos
 
-`EstudiosBiblicosService` consulta los estudios actuales del usuario en `/api/estudios-biblicos/actuales/{idUsuario}`, registra estudios mediante `POST /api/estudios-biblicos`, los actualiza mediante `PUT /api/estudios-biblicos/{id}` y los elimina por identificador, reutilizando las cabeceras de `SessionService`. La respuesta se modela con `StudyResponse` y se transforma a `Study`, que conserva nombre, contacto, estado, reportador, grupo, frecuencia y fecha de inicialización para la pantalla de detalle. `SessionService` obtiene el identificador desde los claims del JWT y el teléfono del miembro desde el teléfono guardado al iniciar sesión. `EstudioScreen` transforma los datos del formulario al contrato de alta y, al volver desde el detalle, vuelve a cargar la lista. Al pulsar una tarjeta navega al detalle dentro del Stack anidado de la tab y pasa su metadata. El detalle permite editar datos personales, frecuencia y fecha de realización; la fecha se selecciona con el selector de calendario y se serializa como fecha ISO sin modificar su valor hasta confirmar. Si el usuario pulsa el check sin cambios, sale del modo edición sin modal. Si hay cambios, `useAlert` muestra la confirmación; al confirmar se envía `UpdateStudyRequest` con el ID del miembro autenticado en `idUsuarioAsignado`, frecuencia, fecha de inicialización y `edad` solo cuando hay un valor numérico. Los campos de frecuencia y fecha deben estar completos para actualizar. El resultado de la actualización, tanto éxito como error, aparece como una notificación superior con barra de progreso que desaparece a los cinco segundos. El historial de lecciones sigue mock, sus filas y chevrons son solo visuales y `Registrar Leccion` no tiene acción. Los tipos `StudyLessonRequest` y `StudyLessonResponse` preparan el contrato futuro para lecciones sin conectar esa parte a la API. `AddStudyForm` espera el `POST` y solo limpia los campos tras una respuesta exitosa. Durante el alta, `EstudioScreen` muestra un loader de pantalla completa y agrega la nueva card al estado local; el acceso para buscar estudio continúa siendo un placeholder.
+`EstudiosBiblicosService` consulta los estudios actuales del usuario en `/api/estudios-biblicos/actuales/{idUsuario}`, registra estudios mediante `POST /api/estudios-biblicos`, los actualiza mediante `PUT /api/estudios-biblicos/{id}` y los elimina por identificador, reutilizando las cabeceras de `SessionService`. También consulta las lecciones con `GET /api/estudios-biblicos/{id}/lecciones` y las registra con `POST /api/estudios-biblicos/lecciones`, usando los contratos `StudyLessonResponse` y `StudyLessonRequest`. `SessionService` obtiene el identificador desde los claims del JWT y el teléfono del miembro desde el teléfono guardado al iniciar sesión. `EstudioScreen` transforma los datos del formulario al contrato de alta y, al volver desde el detalle, vuelve a cargar la lista. Al pulsar una tarjeta navega al detalle dentro del Stack anidado de la tab y pasa su metadata. El detalle permite editar datos personales, frecuencia y fecha de realización; la fecha se selecciona con el selector de calendario y se serializa como fecha ISO sin modificar su valor hasta confirmar. Si el usuario pulsa el check sin cambios, sale del modo edición sin modal. Si hay cambios, `useAlert` muestra la confirmación; al confirmar se envía `UpdateStudyRequest` con el ID del miembro autenticado en `idUsuarioAsignado`, frecuencia, fecha de inicialización y `edad` solo cuando hay un valor numérico. Los campos de frecuencia y fecha deben estar completos para actualizar. El resultado de la actualización, tanto éxito como error, aparece como una notificación superior con barra de progreso que desaparece a los cinco segundos. El historial consulta las lecciones reales, muestra sus datos y ofrece una opción para registrar nuevas; el modal captura una fecha obligatoria y una observación opcional de hasta 200 caracteres. `AddStudyForm` espera el `POST` y solo limpia los campos tras una respuesta exitosa. Durante el alta, `EstudioScreen` muestra un loader de pantalla completa y agrega la nueva card al estado local; el acceso para buscar estudio continúa siendo un placeholder.
 
 ### Configuración, tema y menú
 

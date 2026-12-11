@@ -1,4 +1,11 @@
-import { CreateStudyRequest, Study, StudyResponse, UpdateStudyRequest } from '@/src/types/study';
+import {
+  CreateStudyRequest,
+  Study,
+  StudyLessonRequest,
+  StudyLessonResponse,
+  StudyResponse,
+  UpdateStudyRequest,
+} from '@/src/types/study';
 import { SessionService } from './session.service';
 
 const API_URL = 'https://portex-2scu.onrender.com/api/estudios-biblicos';
@@ -56,6 +63,35 @@ function extractStudyList(payload: unknown): StudyResponse[] {
   throw new Error('La respuesta de estudios bíblicos no tiene un formato válido.');
 }
 
+function isStudyLessonResponse(value: unknown): value is StudyLessonResponse {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const lesson = value as Record<string, unknown>;
+  return (
+    typeof lesson.id === 'number' &&
+    Number.isSafeInteger(lesson.id) &&
+    typeof lesson.contadorSemana === 'number' &&
+    Number.isSafeInteger(lesson.contadorSemana) &&
+    typeof lesson.idEstudioBiblico === 'number' &&
+    Number.isSafeInteger(lesson.idEstudioBiblico) &&
+    typeof lesson.fechaEstudio === 'string' &&
+    !Number.isNaN(Date.parse(lesson.fechaEstudio)) &&
+    typeof lesson.observacion === 'string' &&
+    typeof lesson.idActividad === 'number' &&
+    Number.isSafeInteger(lesson.idActividad)
+  );
+}
+
+function extractStudyLessons(payload: unknown): StudyLessonResponse[] {
+  if (!Array.isArray(payload) || !payload.every(isStudyLessonResponse)) {
+    throw new Error('La respuesta de lecciones no tiene un formato válido.');
+  }
+
+  return payload;
+}
+
 export const EstudiosBiblicosService = {
   getCurrent: async (userId: string): Promise<Study[]> => {
     const headers = await getRequiredAuthHeaders();
@@ -101,6 +137,37 @@ export const EstudiosBiblicosService = {
 
     if (!response.ok) {
       throw new Error(await getErrorMessage(response, 'No se pudo actualizar el estudio bíblico.'));
+    }
+  },
+
+  getLessons: async (studyId: string): Promise<StudyLessonResponse[]> => {
+    const parsedStudyId = Number(studyId);
+    if (!/^\d+$/.test(studyId) || !Number.isSafeInteger(parsedStudyId) || parsedStudyId <= 0) {
+      throw new Error('El estudio bíblico no tiene un identificador válido para consultar sus lecciones.');
+    }
+
+    const headers = await getRequiredAuthHeaders();
+    const response = await fetch(`${API_URL}/${encodeURIComponent(studyId)}/lecciones`, {
+      headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(await getErrorMessage(response, 'No se pudieron consultar las lecciones del estudio bíblico.'));
+    }
+
+    return extractStudyLessons(await response.json());
+  },
+
+  createLesson: async (lesson: StudyLessonRequest): Promise<void> => {
+    const headers = await getRequiredAuthHeaders();
+    const response = await fetch(`${API_URL}/lecciones`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(lesson),
+    });
+
+    if (!response.ok) {
+      throw new Error(await getErrorMessage(response, 'No se pudo registrar la lección.'));
     }
   },
 
