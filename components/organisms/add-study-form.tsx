@@ -3,15 +3,10 @@ import { FormInputField } from '@/components/molecules/form-input-field';
 import { SectionHeader } from '@/components/molecules/section-header';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
+import { STUDY_FREQUENCY_OPTIONS } from '@/src/constants/study';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { Alert, Modal, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-
-const FREQUENCY_OPTIONS = [
-  { label: 'Diario', value: 'diario' },
-  { label: 'Semanal', value: 'semanal' },
-  { label: 'Mensual', value: 'mensual' },
-] as const;
 
 function formatDateForRequest(date: Date) {
   const pad = (value: number) => String(value).padStart(2, '0');
@@ -141,7 +136,7 @@ export function AddStudyForm({ onSubmit }: AddStudyFormProps) {
           ]}
         >
           <Text style={{ color: frecuencia ? (isDark ? '#F8FAFC' : '#0F172A') : (isDark ? '#475569' : '#94A3B8') }}>
-            {FREQUENCY_OPTIONS.find((option) => option.value === frecuencia)?.label ?? 'Selecciona una frecuencia'}
+            {STUDY_FREQUENCY_OPTIONS.find((option) => option.value === frecuencia)?.label ?? 'Selecciona una frecuencia'}
           </Text>
         </Pressable>
       </View>
@@ -168,7 +163,7 @@ export function AddStudyForm({ onSubmit }: AddStudyFormProps) {
       >
         <Pressable style={styles.modalOverlay} onPress={() => setIsFrequencyOpen(false)}>
           <View style={[styles.frequencyMenu, { backgroundColor: cardBg }]}>
-            {FREQUENCY_OPTIONS.map((option) => (
+            {STUDY_FREQUENCY_OPTIONS.map((option) => (
               <Pressable
                 key={option.value}
                 onPress={() => {

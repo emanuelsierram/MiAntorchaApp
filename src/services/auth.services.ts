@@ -1,6 +1,6 @@
 import { LoginRequest } from "../types/auth";
 
-const API_URL = 'https://portex-2scu.onrender.com';
+const API_URL = 'https://portex-usuarios.onrender.com';
 
 export const AuthService = {
   login: async (credentials: LoginRequest): Promise<string> => {

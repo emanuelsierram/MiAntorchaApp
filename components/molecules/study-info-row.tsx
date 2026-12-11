@@ -1,7 +1,7 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import React from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 interface StudyInfoRowProps {
   iconName: React.ComponentProps<typeof IconSymbol>['name'];
@@ -10,6 +10,7 @@ interface StudyInfoRowProps {
   editable?: boolean;
   isEditing?: boolean;
   onChangeText?: (value: string) => void;
+  onPress?: () => void;
 }
 
 export function StudyInfoRow({
@@ -19,6 +20,7 @@ export function StudyInfoRow({
   editable = false,
   isEditing = false,
   onChangeText,
+  onPress,
 }: StudyInfoRowProps) {
   const isDark = useColorScheme() === 'dark';
   const valueColor = isEditing && !editable
@@ -35,7 +37,23 @@ export function StudyInfoRow({
       />
       <View style={styles.content}>
         <Text style={[styles.label, { color: isDark ? '#E2E8F0' : '#1E3A70' }]}>{label}</Text>
-        {editable ? (
+        {editable && onPress ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            onPress={onPress}
+            style={[
+              styles.input,
+              {
+                backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                borderColor: isDark ? '#475569' : '#CBD5E1',
+                justifyContent: 'center',
+              },
+            ]}
+          >
+            <Text style={{ color: valueColor }}>{value}</Text>
+          </Pressable>
+        ) : editable ? (
           <TextInput
             accessibilityLabel={label}
             value={value}

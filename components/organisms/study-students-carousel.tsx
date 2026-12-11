@@ -6,6 +6,14 @@ export interface StudyStudent {
   id: string;
   name: string;
   weeks: string;
+  phone?: string;
+  address?: string;
+  age?: string;
+  state?: string;
+  reporter?: string;
+  groupId?: number | null;
+  frequency?: string | null;
+  initializationDate?: string | null;
 }
 
 interface StudyStudentsCarouselProps {

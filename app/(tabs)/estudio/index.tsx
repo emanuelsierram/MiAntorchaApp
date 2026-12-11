@@ -9,8 +9,8 @@ import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { EstudiosBiblicosService } from '@/src/services/estudios-biblicos.service';
 import { SessionService } from '@/src/services/session.service';
 import { CreateStudyRequest } from '@/src/types/study';
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 
 export default function EstudioScreen() {
@@ -21,7 +21,7 @@ export default function EstudioScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isAddingStudy, setIsAddingStudy] = useState(false);
   const [deletingStudyId, setDeletingStudyId] = useState<string | null>(null);
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let isMounted = true;
 
     const loadStudies = async () => {
@@ -48,7 +48,7 @@ export default function EstudioScreen() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, []));
 
   const handleAddStudy = async (data: StudyFormData) => {
     setIsAddingStudy(true);
@@ -151,6 +151,16 @@ export default function EstudioScreen() {
                 studentId: student.id,
                 studentName: student.name,
                 weeks: student.weeks,
+                phone: student.phone ?? '',
+                address: student.address ?? '',
+                age: student.age ?? '',
+                studyState: student.state ?? '',
+                reporter: student.reporter ?? '',
+                groupId: student.groupId === null
+                  ? 'null'
+                  : String(student.groupId ?? ''),
+                frequency: student.frequency ?? '',
+                initializationDate: student.initializationDate ?? '',
               },
             })}
             onDeleteStudent={handleDeleteStudy}

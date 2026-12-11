@@ -17,9 +17,10 @@ export interface StudyResponse {
   direccionPersona: string;
   estado: string;
   leccion: number;
-  idUsuarioAsignado: number;
+  idUsuarioAsignado: number | string;
   personaQueReporta: string;
   idGrupo: number | null;
+  edad?: number | string | null;
   frecuencia: string | null;
   fechaInicializacion: string | null;
   fechaRegistro: string;
@@ -29,6 +30,27 @@ export interface Study {
   id: string;
   name: string;
   weeks: string;
+  phone: string;
+  address: string;
+  age?: string;
+  state: string;
+  reporter: string;
+  groupId: number | null;
+  frequency: string | null;
+  initializationDate: string | null;
+}
+
+export interface UpdateStudyRequest {
+  nombrePersona: string;
+  telefonoPersona: string;
+  direccionPersona: string;
+  estado: string;
+  idUsuarioAsignado: string;
+  personaQueReporta: string;
+  idGrupo: number | null;
+  frecuencia: string;
+  fechaInicializacion: string;
+  edad?: number;
 }
 
 export interface StudyStudentDetails {
@@ -36,6 +58,8 @@ export interface StudyStudentDetails {
   phone: string;
   address: string;
   age: string;
+  frequency: string;
+  initializationDate: string;
   currentLesson: string;
   totalLessons: string;
 }

@@ -1,4 +1,4 @@
-import { CreateStudyRequest, Study, StudyResponse } from '@/src/types/study';
+import { CreateStudyRequest, Study, StudyResponse, UpdateStudyRequest } from '@/src/types/study';
 import { SessionService } from './session.service';
 
 const API_URL = 'https://portex-2scu.onrender.com/api/estudios-biblicos';
@@ -28,6 +28,14 @@ function toStudy(study: StudyResponse): Study {
     id: String(study.id),
     name: study.nombrePersona,
     weeks: `Semana ${study.leccion}/20`,
+    phone: study.telefonoPersona,
+    address: study.direccionPersona,
+    age: study.edad == null ? undefined : String(study.edad),
+    state: study.estado,
+    reporter: study.personaQueReporta,
+    groupId: study.idGrupo,
+    frequency: study.frecuencia,
+    initializationDate: study.fechaInicializacion,
   };
 }
 
@@ -76,6 +84,23 @@ export const EstudiosBiblicosService = {
 
     if (!response.ok) {
       throw new Error(await getErrorMessage(response, 'No se pudo registrar el estudio bíblico.'));
+    }
+  },
+
+  update: async (studyId: string, study: UpdateStudyRequest): Promise<void> => {
+    if (!/^\d+$/.test(studyId)) {
+      throw new Error('El estudio bíblico no tiene un identificador válido para actualizar.');
+    }
+
+    const headers = await getRequiredAuthHeaders();
+    const response = await fetch(`${API_URL}/${encodeURIComponent(studyId)}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(study),
+    });
+
+    if (!response.ok) {
+      throw new Error(await getErrorMessage(response, 'No se pudo actualizar el estudio bíblico.'));
     }
   },
 
