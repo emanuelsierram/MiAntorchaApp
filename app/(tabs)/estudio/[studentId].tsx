@@ -73,7 +73,8 @@ export default function StudyStudentDetailsScreen() {
   const [isLoadingLessons, setIsLoadingLessons] = useState(true);
   const [hasLoadedLessons, setHasLoadedLessons] = useState(false);
   const [lessonLoadError, setLessonLoadError] = useState<string | null>(null);
-  const [isAddLessonVisible, setIsAddLessonVisible] = useState(false);
+  const [isLessonModalVisible, setIsLessonModalVisible] = useState(false);
+  const [lessonToEdit, setLessonToEdit] = useState<StudyLessonResponse | null>(null);
   const [isCreatingLesson, setIsCreatingLesson] = useState(false);
   const [lessonSubmitError, setLessonSubmitError] = useState<string | null>(null);
 
@@ -255,7 +256,7 @@ export default function StudyStudentDetailsScreen() {
         ...currentDetails,
         currentLesson: String(lessonRequest.contadorSemana),
       }));
-      setIsAddLessonVisible(false);
+      setIsLessonModalVisible(false);
       setUpdateToast({
         title: 'Lección registrada',
         text: 'La lección se agregó correctamente.',
@@ -290,7 +291,8 @@ export default function StudyStudentDetailsScreen() {
       isRegisteringLesson={isCreatingLesson}
       nextLessonNumber={nextLessonNumber}
       isEditing={isEditing}
-      isAddLessonVisible={isAddLessonVisible}
+      isLessonModalVisible={isLessonModalVisible}
+      lessonToEdit={lessonToEdit}
       lessonSubmitError={lessonSubmitError}
       notification={updateToast ? {
         title: updateToast.title,
@@ -303,11 +305,18 @@ export default function StudyStudentDetailsScreen() {
       onChangeField={updateDetail}
       onOpenAddLesson={() => {
         setLessonSubmitError(null);
-        setIsAddLessonVisible(true);
+        setLessonToEdit(null);
+        setIsLessonModalVisible(true);
       }}
-      onCloseAddLesson={() => {
+      onCloseLessonModal={() => {
         setLessonSubmitError(null);
-        setIsAddLessonVisible(false);
+        setLessonToEdit(null);
+        setIsLessonModalVisible(false);
+      }}
+      onSelectLesson={(lesson) => {
+        setLessonSubmitError(null);
+        setLessonToEdit(lesson);
+        setIsLessonModalVisible(true);
       }}
       onAddLesson={handleAddLesson}
       onRetryLessons={loadLessons}

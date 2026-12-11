@@ -26,14 +26,16 @@ interface StudyDetailsTemplateProps {
   isRegisteringLesson: boolean;
   nextLessonNumber: number;
   isEditing: boolean;
-  isAddLessonVisible: boolean;
+  isLessonModalVisible: boolean;
+  lessonToEdit: StudyLessonResponse | null;
   lessonSubmitError: string | null;
   notification?: StudyDetailsNotification | null;
   onBack: () => void;
   onToggleEditing: () => void;
   onChangeField: (field: keyof StudyStudentDetails, value: string) => void;
   onOpenAddLesson: () => void;
-  onCloseAddLesson: () => void;
+  onCloseLessonModal: () => void;
+  onSelectLesson: (lesson: StudyLessonResponse) => void;
   onAddLesson: (data: AddLessonFormData) => Promise<boolean>;
   onRetryLessons: () => void;
 }
@@ -47,14 +49,16 @@ export function StudyDetailsTemplate({
   isRegisteringLesson,
   nextLessonNumber,
   isEditing,
-  isAddLessonVisible,
+  isLessonModalVisible,
+  lessonToEdit,
   lessonSubmitError,
   notification = null,
   onBack,
   onToggleEditing,
   onChangeField,
   onOpenAddLesson,
-  onCloseAddLesson,
+  onCloseLessonModal,
+  onSelectLesson,
   onAddLesson,
   onRetryLessons,
 }: StudyDetailsTemplateProps) {
@@ -94,15 +98,18 @@ export function StudyDetailsTemplate({
           canRegisterLesson={canRegisterLesson}
           isRegisteringLesson={isRegisteringLesson}
           onRegisterLesson={onOpenAddLesson}
+          onSelectLesson={onSelectLesson}
           onRetryLoad={onRetryLessons}
         />
       </ScrollView>
       <AddLessonModal
-        visible={isAddLessonVisible}
-        lessonNumber={nextLessonNumber}
+        key={lessonToEdit?.id ?? 'new-lesson'}
+        visible={isLessonModalVisible}
+        lesson={lessonToEdit}
+        lessonNumber={lessonToEdit?.contadorSemana ?? nextLessonNumber}
         isSubmitting={isRegisteringLesson}
         submitError={lessonSubmitError}
-        onClose={onCloseAddLesson}
+        onClose={onCloseLessonModal}
         onSubmit={onAddLesson}
       />
       {notification && topNavBarHeight > 0 && (

@@ -3,10 +3,10 @@ import { StudyLessonRow } from '@/components/molecules/study-lesson-row';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { StudyLessonResponse } from '@/src/types/study';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 
 interface StudyLessonsTableProps {
   lessons: StudyLessonResponse[];
@@ -15,6 +15,7 @@ interface StudyLessonsTableProps {
   canRegisterLesson: boolean;
   isRegisteringLesson: boolean;
   onRegisterLesson: () => void;
+  onSelectLesson: (lesson: StudyLessonResponse) => void;
   onRetryLoad: () => void;
 }
 
@@ -35,6 +36,7 @@ export function StudyLessonsTable({
   canRegisterLesson,
   isRegisteringLesson,
   onRegisterLesson,
+  onSelectLesson,
   onRetryLoad,
 }: StudyLessonsTableProps) {
   const isDark = useColorScheme() === 'dark';
@@ -87,6 +89,7 @@ export function StudyLessonsTable({
             lesson={lesson.contadorSemana}
             date={formatLessonDate(lesson.fechaEstudio)}
             observation={lesson.observacion}
+            onPress={() => onSelectLesson(lesson)}
           />
         ))
       )}

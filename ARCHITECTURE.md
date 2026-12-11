@@ -60,7 +60,7 @@ Las moléculas agrupan átomos para resolver una interacción o pieza visual con
 | `StudyLessonObservationField` | Campo de observación de lección | `components/molecules/study-lesson-observation-field.tsx` | Captura una observación opcional de hasta 200 caracteres con contador. |
 | `StudentInfoCard` | Tarjeta de información del alumno | `components/molecules/student-info-card.tsx` | Muestra el nombre y las semanas de un alumno dentro del carrusel de estudios. |
 | `StudyInfoRow` | Fila de información del estudiante | `components/molecules/study-info-row.tsx` | Presenta una etiqueta y un dato del estudiante; admite edición de texto y una acción para valores como fechas. |
-| `StudyLessonRow` | Fila de lección | `components/molecules/study-lesson-row.tsx` | Muestra lección, fecha, observación y un chevron decorativo; no tiene acción. |
+| `StudyLessonRow` | Fila de lección | `components/molecules/study-lesson-row.tsx` | Muestra lección, fecha y observación; al pulsarla abre el modal con los datos de esa lección. |
 
 ## 4. Organismos / Organisms
 
@@ -71,13 +71,13 @@ Los organismos componen moléculas y átomos para representar bloques funcionale
 | `TopNavBar` | Barra de navegación superior | `components/organisms/top-nav-bar.tsx` | Encabezado de pantalla con título, acceso al menú y acciones de navegación. |
 | `MenuDrawer` | Menú lateral | `components/organisms/menu-drawer.tsx` | Menú de perfil y accesos a estudio, visitas, metas, información, seguridad y configuración. |
 | `AddStudyForm` | Formulario para agregar estudio | `components/organisms/add-study-form.tsx` | Captura los datos de un nuevo estudio bíblico y notifica el envío mediante `StudyFormData`. |
-| `AddLessonModal` | Modal para agregar lección | `components/organisms/add-lesson-modal.tsx` | Captura la fecha y observación opcional de una lección y entrega `AddLessonFormData` al template. |
+| `AddLessonModal` | Modal para agregar o revisar una lección | `components/organisms/add-lesson-modal.tsx` | Registra lecciones nuevas o muestra una lección precargada; Actualizar y Eliminar permanecen sin comportamiento hasta conectar sus endpoints. |
 | `WeeklyActivitiesList` | Lista de actividades semanales | `components/organisms/weekly-activities-list.tsx` | Agrupa actividades por día y permite marcar/desmarcar cada actividad. |
 | `GoalsList` | Lista de metas | `components/organisms/goals-list.tsx` | Renderiza las metas del usuario usando filas de progreso. |
 | `ModoApariencia` | Selector de modo de apariencia | `components/organisms/appearance-mode.tsx` | Permite seleccionar apariencia clara, oscura o del sistema. |
 | `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `components/organisms/study-students-carousel.tsx` | Muestra las tarjetas de información de los alumnos asignados en un carrusel horizontal. |
 | `StudyDetailsCard` | Información del estudiante | `components/organisms/study-details-card.tsx` | Permite editar los datos personales, la frecuencia y la fecha de realización del alumno; la lección actual permanece de solo lectura. |
-| `StudyLessonsTable` | Historial de lecciones | `components/organisms/study-lessons-table.tsx` | Presenta hasta 10 lecciones por página, comunica estados de carga/vacío/error y permite iniciar el registro. |
+| `StudyLessonsTable` | Historial de lecciones | `components/organisms/study-lessons-table.tsx` | Presenta lecciones con paginación, estados de carga/vacío/error, acceso al detalle de cada fila y acción para iniciar el registro. |
 
 ### Tipos de dominio exportados desde organismos
 
@@ -144,7 +144,7 @@ Esta tabla muestra las moléculas que cada organismo compone directamente. Los �
 | `MenuDrawer` | Menú lateral | `ActionCard` (Tarjeta de acción). |
 | `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `StudentInfoCard` (Tarjeta de información del alumno). |
 | `StudyDetailsCard` | Información del estudiante | `SectionHeader` (Encabezado con acción de edición), `StudyInfoRow` (Fila de datos). |
-| `StudyLessonsTable` | Historial de lecciones | `SectionHeader` (Encabezado de sección), `StudyLessonRow` (Fila informativa). |
+| `StudyLessonsTable` | Historial de lecciones | `SectionHeader` (Encabezado de sección), `StudyLessonRow` (Fila accionable). |
 | `TopNavBar` | Barra de navegación superior | No utiliza moléculas; compone directamente átomos y elementos nativos. |
 | `ModoApariencia` | Selector de modo de apariencia | No utiliza moléculas; compone directamente `Icon` y controles nativos. |
 
@@ -176,7 +176,7 @@ Las páginas son rutas de Expo Router. Coordinan datos, navegación y composici�
 | `/login` | `LoginScreen` | Inicio de sesión | `app/login.tsx` | Pantalla de teléfono/PIN; usa `usePinLogin`, `AuthService` y `SessionService`. |
 | `/(tabs)` | `HomeScreen` | Mi Antorcha | `app/(tabs)/index.tsx` | Pantalla principal con animación de cielo, composición visual de la antorcha y `TorchBottomSheet`. Actualmente usa actividades y metas mock en estado local. |
 | `/(tabs)/estudio` | `EstudioScreen` | Mis estudios bíblicos | `app/(tabs)/estudio/index.tsx` | Muestra el estado vacío cuando no hay alumnos asignados; después del primer registro muestra el carrusel, el acceso de búsqueda y el formulario. El envío todavía se gestiona localmente. |
-| `/(tabs)/estudio/[studentId]` | `StudyStudentDetailsScreen` | Detalle del estudio bíblico | `app/(tabs)/estudio/[studentId].tsx` | Consulta las lecciones del estudio, permite registrarlas y actualizar los datos personales, y presenta el resultado de las operaciones en una notificación temporal. Las filas no tienen acción. |
+| `/(tabs)/estudio/[studentId]` | `StudyStudentDetailsScreen` | Detalle del estudio bíblico | `app/(tabs)/estudio/[studentId].tsx` | Consulta las lecciones, permite registrarlas y actualizar los datos del estudiante; al pulsar una fila abre el modal precargado. Las acciones de actualización/eliminación de lecciones quedan pendientes de sus endpoints. |
 | `/(tabs)/actividades` | `TabTwoScreen` | Actividades / Explorar | `app/(tabs)/actividades.tsx` | Actualmente conserva contenido de demostración del template de Expo (`Explore`, acordeones y enlaces); requiere evolución hacia el módulo funcional de actividades. |
 | `/configuration` | `ConfigurationScreen` | Configuración | `app/configuration.tsx` | Ajustes de la aplicación, modo de apariencia y cierre de sesión. |
 | `/modal` | `ModalScreen` | Modal de ejemplo | `app/modal.tsx` | Ruta modal de demostración configurada con presentación modal. |

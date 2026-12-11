@@ -4,6 +4,7 @@ import { StudyLessonObservationField } from '@/components/molecules/study-lesson
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import { StudyLessonResponse } from '@/src/types/study';
 import React, { useState } from 'react';
 import {
   Modal,
@@ -23,10 +24,11 @@ export interface AddLessonFormData {
 interface AddLessonModalProps {
   visible: boolean;
   lessonNumber: number;
+  lesson?: StudyLessonResponse | null;
   isSubmitting: boolean;
   submitError: string | null;
   onClose: () => void;
-  onSubmit: (data: AddLessonFormData) => Promise<boolean>;
+  onSubmit?: (data: AddLessonFormData) => Promise<boolean>;
 }
 
 function formatDateForDisplay(date: Date | null) {
@@ -35,9 +37,16 @@ function formatDateForDisplay(date: Date | null) {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
 }
 
+function getLessonDate(lesson: StudyLessonResponse | null | undefined) {
+  if (!lesson) return null;
+  const date = new Date(lesson.fechaEstudio);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 export function AddLessonModal({
   visible,
   lessonNumber,
+  lesson = null,
   isSubmitting,
   submitError,
   onClose,
@@ -49,14 +58,15 @@ export function AddLessonModal({
   const iconColor = useThemeColor({}, 'icon');
   const maximumDate = new Date();
   maximumDate.setHours(23, 59, 59, 999);
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [observation, setObservation] = useState('');
+  const isEditingLesson = lesson !== null;
+  const [selectedDate, setSelectedDate] = useState<Date | null>(() => getLessonDate(lesson));
+  const [observation, setObservation] = useState(lesson?.observacion ?? '');
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [dateError, setDateError] = useState('');
 
   const handleClose = () => {
-    setSelectedDate(null);
-    setObservation('');
+    setSelectedDate(getLessonDate(lesson));
+    setObservation(lesson?.observacion ?? '');
     setDateError('');
     setIsDatePickerOpen(false);
     onClose();
@@ -74,6 +84,7 @@ export function AddLessonModal({
   };
 
   const handleSubmit = async () => {
+    if (isEditingLesson || !onSubmit) return;
     if (!selectedDate) {
       setDateError('Selecciona la fecha de la lección.');
       return;
@@ -98,7 +109,7 @@ export function AddLessonModal({
                 <IconSymbol name="person" size={25} color="#FFFFFF" />
               </View>
               <Text style={[styles.title, { color: textColor }]}>
-                Agregar Lección {lessonNumber}
+                {isEditingLesson ? 'Actualizar' : 'Agregar'} Lección {lessonNumber}
               </Text>
               <TouchableOpacity
                 accessibilityRole="button"
@@ -121,25 +132,44 @@ export function AddLessonModal({
             ) : null}
 
             <View style={styles.actions}>
+              {isEditingLesson ? (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityHint="La eliminación todavía no está conectada."
+                  activeOpacity={1}
+                  style={[styles.actionButton, styles.deleteButton]}
+                >
+                  <Text style={styles.deleteText}>Eliminar</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={handleClose}
+                  disabled={isSubmitting}
+                  style={[styles.actionButton, styles.cancelButton, { borderColor: tintColor }]}
+                >
+                  <Text style={[styles.cancelText, { color: tintColor }]}>Cancelar</Text>
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
                 accessibilityRole="button"
-                onPress={handleClose}
-                disabled={isSubmitting}
-                style={[styles.actionButton, styles.cancelButton, { borderColor: tintColor }]}
-              >
-                <Text style={[styles.cancelText, { color: tintColor }]}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                accessibilityRole="button"
-                onPress={handleSubmit}
-                disabled={isSubmitting}
+                accessibilityHint={isEditingLesson ? 'La actualización todavía no está conectada.' : undefined}
+                activeOpacity={isEditingLesson ? 1 : 0.8}
+                onPress={isEditingLesson ? undefined : handleSubmit}
+                disabled={!isEditingLesson && isSubmitting}
                 style={[
                   styles.actionButton,
                   styles.addButton,
-                  { backgroundColor: tintColor, borderColor: tintColor, opacity: isSubmitting ? 0.65 : 1 },
+                  {
+                    backgroundColor: tintColor,
+                    borderColor: tintColor,
+                    opacity: !isEditingLesson && isSubmitting ? 0.65 : 1,
+                  },
                 ]}
               >
-                <Text style={styles.addText}>{isSubmitting ? 'Agregando...' : 'Agregar'}</Text>
+                <Text style={styles.addText}>
+                  {isEditingLesson ? 'Actualizar' : isSubmitting ? 'Agregando...' : 'Agregar'}
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -259,6 +289,16 @@ const styles = StyleSheet.create({
   cancelButton: {
     backgroundColor: 'transparent',
     borderWidth: 1,
+  },
+  deleteButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#B91C1C',
+  },
+  deleteText: {
+    color: '#B91C1C',
+    fontSize: 15,
+    fontWeight: '600',
   },
   cancelText: {
     fontSize: 15,
