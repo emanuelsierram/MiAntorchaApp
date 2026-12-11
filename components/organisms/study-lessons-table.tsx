@@ -3,8 +3,10 @@ import { StudyLessonRow } from '@/components/molecules/study-lesson-row';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { StudyLessonResponse } from '@/src/types/study';
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+const PAGE_SIZE = 10;
 
 interface StudyLessonsTableProps {
   lessons: StudyLessonResponse[];
@@ -37,6 +39,13 @@ export function StudyLessonsTable({
 }: StudyLessonsTableProps) {
   const isDark = useColorScheme() === 'dark';
   const tintColor = useThemeColor({}, 'tint');
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.ceil(lessons.length / PAGE_SIZE);
+  const displayedPage = Math.min(currentPage, Math.max(totalPages, 1));
+  const visibleLessons = lessons.slice(
+    (displayedPage - 1) * PAGE_SIZE,
+    displayedPage * PAGE_SIZE,
+  );
 
   return (
     <View style={[
@@ -72,7 +81,7 @@ export function StudyLessonsTable({
           Aún no hay lecciones registradas.
         </Text>
       ) : (
-        lessons.map((lesson) => (
+        visibleLessons.map((lesson) => (
           <StudyLessonRow
             key={lesson.id}
             lesson={lesson.contadorSemana}
@@ -80,6 +89,37 @@ export function StudyLessonsTable({
             observation={lesson.observacion}
           />
         ))
+      )}
+      {!isLoading && !loadError && totalPages > 1 && (
+        <View style={styles.pagination}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Página anterior"
+            disabled={displayedPage === 1}
+            onPress={() => setCurrentPage(displayedPage - 1)}
+            style={[
+              styles.pageButton,
+              { borderColor: tintColor, opacity: displayedPage === 1 ? 0.45 : 1 },
+            ]}
+          >
+            <Text style={[styles.pageButtonText, { color: tintColor }]}>Anterior</Text>
+          </TouchableOpacity>
+          <Text style={[styles.pageIndicator, { color: isDark ? '#CBD5E1' : '#64748B' }]}>
+            Página {displayedPage} de {totalPages}
+          </Text>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Página siguiente"
+            disabled={displayedPage === totalPages}
+            onPress={() => setCurrentPage(displayedPage + 1)}
+            style={[
+              styles.pageButton,
+              { borderColor: tintColor, opacity: displayedPage === totalPages ? 0.45 : 1 },
+            ]}
+          >
+            <Text style={[styles.pageButtonText, { color: tintColor }]}>Siguiente</Text>
+          </TouchableOpacity>
+        </View>
       )}
       <TouchableOpacity
         accessibilityRole="button"
@@ -160,6 +200,27 @@ const styles = StyleSheet.create({
     fontSize: 14,
     paddingVertical: 20,
     textAlign: 'center',
+  },
+  pagination: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginTop: 14,
+  },
+  pageButton: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  pageButtonText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  pageIndicator: {
+    fontSize: 13,
+    fontWeight: '600',
   },
   registerButton: {
     minHeight: 50,

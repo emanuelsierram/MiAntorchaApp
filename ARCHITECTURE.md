@@ -77,7 +77,7 @@ Los organismos componen moléculas y átomos para representar bloques funcionale
 | `ModoApariencia` | Selector de modo de apariencia | `components/organisms/appearance-mode.tsx` | Permite seleccionar apariencia clara, oscura o del sistema. |
 | `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `components/organisms/study-students-carousel.tsx` | Muestra las tarjetas de información de los alumnos asignados en un carrusel horizontal. |
 | `StudyDetailsCard` | Información del estudiante | `components/organisms/study-details-card.tsx` | Permite editar los datos personales, la frecuencia y la fecha de realización del alumno; la lección actual permanece de solo lectura. |
-| `StudyLessonsTable` | Historial de lecciones | `components/organisms/study-lessons-table.tsx` | Presenta las lecciones consultadas a la API, comunica estados de carga/vacío/error y permite iniciar el registro. |
+| `StudyLessonsTable` | Historial de lecciones | `components/organisms/study-lessons-table.tsx` | Presenta hasta 10 lecciones por página, comunica estados de carga/vacío/error y permite iniciar el registro. |
 
 ### Tipos de dominio exportados desde organismos
 
