@@ -63,6 +63,31 @@ function extractStudyList(payload: unknown): StudyResponse[] {
   throw new Error('La respuesta de estudios bíblicos no tiene un formato válido.');
 }
 
+function extractStudyId(payload: unknown): string | null {
+  if (typeof payload === 'number') {
+    return Number.isSafeInteger(payload) && payload > 0 ? String(payload) : null;
+  }
+
+  if (typeof payload === 'string') {
+    const parsedId = Number(payload);
+    return /^\d+$/.test(payload) && Number.isSafeInteger(parsedId) && parsedId > 0
+      ? payload
+      : null;
+  }
+
+  if (typeof payload !== 'object' || payload === null) {
+    return null;
+  }
+
+  const record = payload as Record<string, unknown>;
+  if ('id' in record) {
+    const id = extractStudyId(record.id);
+    if (id) return id;
+  }
+
+  return 'data' in record ? extractStudyId(record.data) : null;
+}
+
 function isStudyLessonResponse(value: unknown): value is StudyLessonResponse {
   if (typeof value !== 'object' || value === null) {
     return false;
@@ -110,7 +135,7 @@ export const EstudiosBiblicosService = {
     return studies.map(toStudy);
   },
 
-  create: async (study: CreateStudyRequest): Promise<void> => {
+  create: async (study: CreateStudyRequest): Promise<string | null> => {
     const headers = await getRequiredAuthHeaders();
     const response = await fetch(API_URL, {
       method: 'POST',
@@ -121,6 +146,27 @@ export const EstudiosBiblicosService = {
     if (!response.ok) {
       throw new Error(await getErrorMessage(response, 'No se pudo registrar el estudio bíblico.'));
     }
+
+    const locationId = response.headers.get('Location')?.match(/\/(\d+)\/?(?:\?.*)?$/)?.[1] ?? null;
+    const responseBody = await response.text();
+    if (!responseBody.trim()) {
+      return locationId;
+    }
+
+    let payload: unknown;
+    try {
+      payload = JSON.parse(responseBody);
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      console.warn('[EstudiosBiblicosService] La respuesta del alta no contiene JSON válido.');
+      return locationId;
+    }
+
+    const studyId = extractStudyId(payload) ?? locationId;
+    if (!studyId) {
+      console.warn('[EstudiosBiblicosService] El alta fue exitosa, pero la respuesta no incluyó el ID del estudio.');
+    }
+    return studyId;
   },
 
   update: async (studyId: string, study: UpdateStudyRequest): Promise<void> => {

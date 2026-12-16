@@ -10,8 +10,10 @@ import { EstudiosBiblicosService } from '@/src/services/estudios-biblicos.servic
 import { SessionService } from '@/src/services/session.service';
 import { CreateStudyRequest } from '@/src/types/study';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+
+let nextPendingStudyId = 0;
 
 export default function EstudioScreen() {
   const router = useRouter();
@@ -21,8 +23,10 @@ export default function EstudioScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isAddingStudy, setIsAddingStudy] = useState(false);
   const [deletingStudyId, setDeletingStudyId] = useState<string | null>(null);
+  const studentsVersion = useRef(0);
   useFocusEffect(useCallback(() => {
     let isMounted = true;
+    const loadVersion = studentsVersion.current;
 
     const loadStudies = async () => {
       try {
@@ -33,7 +37,9 @@ export default function EstudioScreen() {
         }
 
         const currentStudies = await EstudiosBiblicosService.getCurrent(userId);
-        if (isMounted) setStudents(currentStudies);
+        if (isMounted && loadVersion === studentsVersion.current) {
+          setStudents(currentStudies.map((study) => ({ ...study, studyId: study.id })));
+        }
       } catch (error) {
         console.error('Error al cargar los estudios bíblicos:', error);
         if (isMounted) {
@@ -82,11 +88,13 @@ export default function EstudioScreen() {
         fechaInicializacion: data.fechaInicializacion.trim(),
       };
 
-      await EstudiosBiblicosService.create(studyRequest);
+      const studyId = await EstudiosBiblicosService.create(studyRequest);
+      studentsVersion.current += 1;
       setStudents((currentStudents) => [
         ...currentStudents,
         {
-          id: `pending-${Date.now()}`,
+          id: `pending-${Date.now()}-${nextPendingStudyId++}`,
+          studyId,
           name: studyRequest.nombrePersona,
           weeks: 'Semana 0/20',
         },
@@ -105,10 +113,12 @@ export default function EstudioScreen() {
   };
 
   const handleDeleteStudy = async (student: StudyStudent) => {
+    if (!student.studyId) return;
+
     setDeletingStudyId(student.id);
 
     try {
-      await EstudiosBiblicosService.remove(student.id);
+      await EstudiosBiblicosService.remove(student.studyId);
       setStudents((currentStudents) =>
         currentStudents.filter((currentStudent) => currentStudent.id !== student.id),
       );
@@ -151,24 +161,28 @@ export default function EstudioScreen() {
         ) : (
           <StudyStudentsCarousel
             students={students}
-            onStudentPress={(student) => router.push({
-              pathname: '/(tabs)/estudio/[studentId]',
-              params: {
-                studentId: student.id,
-                studentName: student.name,
-                weeks: student.weeks,
-                phone: student.phone ?? '',
-                address: student.address ?? '',
-                age: student.age ?? '',
-                studyState: student.state ?? '',
-                reporter: student.reporter ?? '',
-                groupId: student.groupId === null
-                  ? 'null'
-                  : String(student.groupId ?? ''),
-                frequency: student.frequency ?? '',
-                initializationDate: student.initializationDate ?? '',
-              },
-            })}
+            onStudentPress={(student) => {
+              if (!student.studyId) return;
+
+              router.push({
+                pathname: '/(tabs)/estudio/[studentId]',
+                params: {
+                  studentId: student.studyId,
+                  studentName: student.name,
+                  weeks: student.weeks,
+                  phone: student.phone ?? '',
+                  address: student.address ?? '',
+                  age: student.age ?? '',
+                  studyState: student.state ?? '',
+                  reporter: student.reporter ?? '',
+                  groupId: student.groupId === null
+                    ? 'null'
+                    : String(student.groupId ?? ''),
+                  frequency: student.frequency ?? '',
+                  initializationDate: student.initializationDate ?? '',
+                },
+              });
+            }}
             onDeleteStudent={handleDeleteStudy}
             deletingStudentId={deletingStudyId}
           />

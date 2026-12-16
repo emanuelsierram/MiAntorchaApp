@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 
 export interface StudyStudent {
   id: string;
+  studyId: string | null;
   name: string;
   weeks: string;
   phone?: string;
@@ -42,8 +43,9 @@ export function StudyStudentsCarousel({
           name={student.name}
           weeks={student.weeks}
           frequency={student.frequency}
-          onPress={onStudentPress ? () => onStudentPress(student) : undefined}
-          onDelete={onDeleteStudent ? () => onDeleteStudent(student) : undefined}
+          isPending={student.studyId === null}
+          onPress={student.studyId && onStudentPress ? () => onStudentPress(student) : undefined}
+          onDelete={student.studyId && onDeleteStudent ? () => onDeleteStudent(student) : undefined}
           isDeleting={deletingStudentId === student.id}
         />
       ))}
