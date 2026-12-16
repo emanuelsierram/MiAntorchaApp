@@ -1,5 +1,6 @@
 import { StudyDetailsCard } from '@/components/organisms/study-details-card';
 import { AddLessonFormData, AddLessonModal } from '@/components/organisms/add-lesson-modal';
+import { LoadingOverlay } from '@/components/molecules/loading-overlay';
 import { StudyLessonsTable } from '@/components/organisms/study-lessons-table';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import { StatusToast, StatusToastVariant } from '@/components/molecules/status-toast';
@@ -8,7 +9,7 @@ import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { StudyLessonResponse, StudyStudentDetails } from '@/src/types/study';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 interface StudyDetailsNotification {
   title: string;
@@ -37,7 +38,8 @@ interface StudyDetailsTemplateProps {
   onOpenAddLesson: () => void;
   onCloseLessonModal: () => void;
   onSelectLesson: (lesson: StudyLessonResponse) => void;
-  onAddLesson: (data: AddLessonFormData) => Promise<boolean>;
+  onSaveLesson: (data: AddLessonFormData) => Promise<boolean>;
+  onDeleteLesson: () => Promise<boolean>;
   onRetryLessons: () => void;
 }
 
@@ -61,7 +63,8 @@ export function StudyDetailsTemplate({
   onOpenAddLesson,
   onCloseLessonModal,
   onSelectLesson,
-  onAddLesson,
+  onSaveLesson,
+  onDeleteLesson,
   onRetryLessons,
 }: StudyDetailsTemplateProps) {
   const isDark = useColorScheme() === 'dark';
@@ -112,7 +115,8 @@ export function StudyDetailsTemplate({
         isSubmitting={isRegisteringLesson}
         submitError={lessonSubmitError}
         onClose={onCloseLessonModal}
-        onSubmit={onAddLesson}
+        onSubmit={onSaveLesson}
+        onDelete={onDeleteLesson}
       />
       {notification && topNavBarHeight > 0 && (
         <StatusToast
@@ -124,17 +128,10 @@ export function StudyDetailsTemplate({
           onDismiss={notification.onDismiss}
         />
       )}
-      {isUpdatingStudy && (
-        <View
-          accessibilityRole="progressbar"
-          accessibilityLabel="Actualizando estudio bíblico"
-          style={styles.updatingOverlay}
-        >
-          <View style={styles.updatingLoaderCard}>
-            <ActivityIndicator color={headerColor} size="large" />
-          </View>
-        </View>
-      )}
+      <LoadingOverlay
+        visible={isUpdatingStudy}
+        accessibilityLabel="Actualizando estudio bíblico"
+      />
     </View>
   );
 }
@@ -156,20 +153,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 24,
     paddingBottom: 32,
-  },
-  updatingOverlay: {
-    ...StyleSheet.absoluteFill,
-    zIndex: 10,
-    backgroundColor: 'rgba(15, 23, 42, 0.35)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  updatingLoaderCard: {
-    width: 88,
-    height: 88,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

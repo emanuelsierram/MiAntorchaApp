@@ -73,6 +73,13 @@ export interface StudyLessonRequest {
   idActividad: number;
 }
 
+export interface UpdateStudyLessonRequest {
+  contadorSemana: number;
+  fechaEstudio: string;
+  observacion: string;
+  idActividad: number;
+}
+
 export interface StudyLessonResponse extends StudyLessonRequest {
   id: number;
 }

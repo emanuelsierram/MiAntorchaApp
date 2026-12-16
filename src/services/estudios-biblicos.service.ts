@@ -5,6 +5,7 @@ import {
   StudyLessonResponse,
   StudyResponse,
   UpdateStudyRequest,
+  UpdateStudyLessonRequest,
 } from '@/src/types/study';
 import { SessionService } from './session.service';
 
@@ -214,6 +215,57 @@ export const EstudiosBiblicosService = {
 
     if (!response.ok) {
       throw new Error(await getErrorMessage(response, 'No se pudo registrar la lección.'));
+    }
+  },
+
+  updateLesson: async (
+    studyId: string,
+    lessonId: number,
+    lesson: UpdateStudyLessonRequest,
+  ): Promise<void> => {
+    const parsedStudyId = Number(studyId);
+    if (!/^\d+$/.test(studyId) || !Number.isSafeInteger(parsedStudyId) || parsedStudyId <= 0) {
+      throw new Error('El estudio bíblico no tiene un identificador válido para actualizar la lección.');
+    }
+    if (!Number.isSafeInteger(lessonId) || lessonId <= 0) {
+      throw new Error('La lección no tiene un identificador válido para actualizar.');
+    }
+
+    const headers = await getRequiredAuthHeaders();
+    const response = await fetch(
+      `${API_URL}/${encodeURIComponent(studyId)}/lecciones/${lessonId}`,
+      {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(lesson),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(await getErrorMessage(response, 'No se pudo actualizar la lección.'));
+    }
+  },
+
+  deleteLesson: async (studyId: string, lessonId: number): Promise<void> => {
+    const parsedStudyId = Number(studyId);
+    if (!/^\d+$/.test(studyId) || !Number.isSafeInteger(parsedStudyId) || parsedStudyId <= 0) {
+      throw new Error('El estudio bíblico no tiene un identificador válido para eliminar la lección.');
+    }
+    if (!Number.isSafeInteger(lessonId) || lessonId <= 0) {
+      throw new Error('La lección no tiene un identificador válido para eliminar.');
+    }
+
+    const headers = await getRequiredAuthHeaders();
+    const response = await fetch(
+      `${API_URL}/${encodeURIComponent(studyId)}/lecciones/${lessonId}`,
+      {
+        method: 'DELETE',
+        headers,
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(await getErrorMessage(response, 'No se pudo eliminar la lección.'));
     }
   },
 

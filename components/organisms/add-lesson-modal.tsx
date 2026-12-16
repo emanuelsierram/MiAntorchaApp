@@ -1,4 +1,5 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
+import { LoadingOverlay } from '@/components/molecules/loading-overlay';
 import { StudyLessonDateField } from '@/components/molecules/study-lesson-date-field';
 import { StudyLessonObservationField } from '@/components/molecules/study-lesson-observation-field';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
@@ -29,6 +30,7 @@ interface AddLessonModalProps {
   submitError: string | null;
   onClose: () => void;
   onSubmit?: (data: AddLessonFormData) => Promise<boolean>;
+  onDelete?: () => Promise<boolean>;
 }
 
 function formatDateForDisplay(date: Date | null) {
@@ -51,6 +53,7 @@ export function AddLessonModal({
   submitError,
   onClose,
   onSubmit,
+  onDelete,
 }: AddLessonModalProps) {
   const isDark = useColorScheme() === 'dark';
   const tintColor = useThemeColor({}, 'tint');
@@ -84,7 +87,7 @@ export function AddLessonModal({
   };
 
   const handleSubmit = async () => {
-    if (isEditingLesson || !onSubmit) return;
+    if (!onSubmit) return;
     if (!selectedDate) {
       setDateError('Selecciona la fecha de la lección.');
       return;
@@ -94,13 +97,21 @@ export function AddLessonModal({
     if (saved) handleClose();
   };
 
+  const handleDelete = async () => {
+    if (!onDelete) return;
+    const deleted = await onDelete();
+    if (deleted) handleClose();
+  };
+
   return (
     <>
       <Modal
         visible={visible}
         transparent
         animationType="fade"
-        onRequestClose={handleClose}
+        onRequestClose={() => {
+          if (!isSubmitting) handleClose();
+        }}
       >
         <View style={styles.overlay}>
           <View style={[styles.card, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF' }]}>
@@ -115,6 +126,7 @@ export function AddLessonModal({
                 accessibilityRole="button"
                 accessibilityLabel="Cerrar"
                 onPress={handleClose}
+                disabled={isSubmitting}
                 style={[styles.closeButton, { backgroundColor: isDark ? '#334155' : '#F1F5F9' }]}
               >
                 <IconSymbol name="xmark" size={20} color={iconColor} />
@@ -135,8 +147,8 @@ export function AddLessonModal({
               {isEditingLesson ? (
                 <TouchableOpacity
                   accessibilityRole="button"
-                  accessibilityHint="La eliminación todavía no está conectada."
-                  activeOpacity={1}
+                  onPress={handleDelete}
+                  disabled={isSubmitting}
                   style={[styles.actionButton, styles.deleteButton]}
                 >
                   <Text style={styles.deleteText}>Eliminar</Text>
@@ -153,26 +165,27 @@ export function AddLessonModal({
               )}
               <TouchableOpacity
                 accessibilityRole="button"
-                accessibilityHint={isEditingLesson ? 'La actualización todavía no está conectada.' : undefined}
-                activeOpacity={isEditingLesson ? 1 : 0.8}
-                onPress={isEditingLesson ? undefined : handleSubmit}
-                disabled={!isEditingLesson && isSubmitting}
+                onPress={handleSubmit}
+                disabled={isSubmitting}
                 style={[
                   styles.actionButton,
                   styles.addButton,
                   {
                     backgroundColor: tintColor,
                     borderColor: tintColor,
-                    opacity: !isEditingLesson && isSubmitting ? 0.65 : 1,
                   },
                 ]}
               >
                 <Text style={styles.addText}>
-                  {isEditingLesson ? 'Actualizar' : isSubmitting ? 'Agregando...' : 'Agregar'}
+                  {isEditingLesson ? 'Actualizar' : 'Agregar'}
                 </Text>
               </TouchableOpacity>
             </View>
           </View>
+          <LoadingOverlay
+            visible={isSubmitting}
+            accessibilityLabel="Procesando lección"
+          />
         </View>
       </Modal>
 

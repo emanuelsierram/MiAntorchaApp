@@ -54,6 +54,7 @@ Las moléculas agrupan átomos para resolver una interacción o pieza visual con
 | `EmptyState` | Estado vacío | `components/molecules/empty-state.tsx` | Comunica que una colección no tiene registros y muestra un mensaje orientativo. |
 | `FormInputField` | Campo de entrada de formulario | `components/molecules/form-input-field.tsx` | Campo con etiqueta, icono, entrada de texto y configuración de teclado. |
 | `GoalProgressRow` | Fila de progreso de meta | `components/molecules/goal-progress-row.tsx` | Muestra una meta, sus valores actual/total y una barra de progreso. |
+| `LoadingOverlay` | Indicador de carga superpuesto | `components/molecules/loading-overlay.tsx` | Bloquea la interacción durante operaciones y muestra el indicador de carga tematizado. |
 | `SectionHeader` | Encabezado de sección | `components/molecules/section-header.tsx` | Título de sección con icono y acción opcional a la derecha; usa el color primario por defecto y permite configurar color y fondo del icono derecho. |
 | `StatusToast` | Notificación temporal de estado | `components/molecules/status-toast.tsx` | Muestra un mensaje de éxito o error con barra de progreso y cierre automático tras cinco segundos. |
 | `StudyLessonDateField` | Campo de fecha de lección | `components/molecules/study-lesson-date-field.tsx` | Presenta y valida visualmente la fecha seleccionada para registrar una lección. |
@@ -71,7 +72,7 @@ Los organismos componen moléculas y átomos para representar bloques funcionale
 | `TopNavBar` | Barra de navegación superior | `components/organisms/top-nav-bar.tsx` | Encabezado de pantalla con título, acceso al menú y acciones de navegación. |
 | `MenuDrawer` | Menú lateral | `components/organisms/menu-drawer.tsx` | Menú de perfil y accesos a estudio, visitas, metas, información, seguridad y configuración. |
 | `AddStudyForm` | Formulario para agregar estudio | `components/organisms/add-study-form.tsx` | Captura los datos de un nuevo estudio bíblico y notifica el envío mediante `StudyFormData`. |
-| `AddLessonModal` | Modal para agregar o revisar una lección | `components/organisms/add-lesson-modal.tsx` | Registra lecciones nuevas o muestra una lección precargada; Actualizar y Eliminar permanecen sin comportamiento hasta conectar sus endpoints. |
+| `AddLessonModal` | Modal para agregar o revisar una lección | `components/organisms/add-lesson-modal.tsx` | Registra lecciones nuevas, actualiza sus datos y elimina la lección precargada mediante acciones del modal. |
 | `WeeklyActivitiesList` | Lista de actividades semanales | `components/organisms/weekly-activities-list.tsx` | Agrupa actividades por día y permite marcar/desmarcar cada actividad. |
 | `GoalsList` | Lista de metas | `components/organisms/goals-list.tsx` | Renderiza las metas del usuario usando filas de progreso. |
 | `ModoApariencia` | Selector de modo de apariencia | `components/organisms/appearance-mode.tsx` | Permite seleccionar apariencia clara, oscura o del sistema. |
@@ -86,7 +87,7 @@ Los organismos componen moléculas y átomos para representar bloques funcionale
 - `ActivityItem`: identificador, día, título y estado de una actividad.
 - `GoalItem`: identificador, título, icono y valores actual/total de una meta.
 - `StudyStudentDetails`: datos editables del estudiante, incluyendo frecuencia y fecha de realización, más la lección actual de solo lectura.
-- `StudyLessonRequest` y `StudyLessonResponse`: contratos para registrar y representar lecciones consultadas desde la API.
+- `StudyLessonRequest`, `UpdateStudyLessonRequest` y `StudyLessonResponse`: contratos para registrar, actualizar y representar lecciones consultadas desde la API.
 
 ## 5. Templates / Plantillas
 

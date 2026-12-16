@@ -1,6 +1,7 @@
 // app/(tabs)/estudio/index.tsx
 import { ActionCard } from '@/components/molecules/action-card';
 import { EmptyState } from '@/components/molecules/empty-state';
+import { LoadingOverlay } from '@/components/molecules/loading-overlay';
 import { AddStudyForm, StudyFormData } from '@/components/organisms/add-study-form';
 import { StudyStudent, StudyStudentsCarousel } from '@/components/organisms/study-students-carousel';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
@@ -200,17 +201,10 @@ export default function EstudioScreen() {
         <AddStudyForm onSubmit={handleAddStudy} />
       </ScrollView>
 
-      {isAddingStudy && (
-        <View
-          accessibilityRole="progressbar"
-          accessibilityLabel="Registrando estudio bíblico"
-          style={styles.addingOverlay}
-        >
-          <View style={styles.addingLoaderCard}>
-            <ActivityIndicator color={tintColor} size="large" />
-          </View>
-        </View>
-      )}
+      <LoadingOverlay
+        visible={isAddingStudy}
+        accessibilityLabel="Registrando estudio bíblico"
+      />
     </View>
   );
 }
@@ -236,20 +230,5 @@ const styles = StyleSheet.create({
   },
   loadingIndicator: {
     marginVertical: 48,
-  },
-  addingOverlay: {
-    ...StyleSheet.absoluteFill,
-    zIndex: 10,
-    backgroundColor: 'rgba(15, 23, 42, 0.35)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addingLoaderCard: {
-    width: 88,
-    height: 88,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
