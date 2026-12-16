@@ -33,6 +33,7 @@ export default function StudyStudentDetailsScreen() {
   const router = useRouter();
   const { showAlert } = useAlert();
   const [updateToast, setUpdateToast] = useState<UpdateToast | null>(null);
+  const [isUpdatingStudy, setIsUpdatingStudy] = useState(false);
   const params = useLocalSearchParams<{
     studentId: string;
     studentName?: string;
@@ -127,6 +128,7 @@ export default function StudyStudentDetailsScreen() {
   };
 
   const handleUpdateStudy = async () => {
+    setIsUpdatingStudy(true);
     try {
       if (!details.name.trim() || !details.phone.trim() || !details.address.trim()) {
         throw new Error('Completa el nombre, teléfono y dirección antes de actualizar.');
@@ -198,6 +200,8 @@ export default function StudyStudentDetailsScreen() {
         text: error instanceof Error ? error.message : 'Intenta nuevamente.',
         isError: true,
       });
+    } finally {
+      setIsUpdatingStudy(false);
     }
   };
 
@@ -294,6 +298,7 @@ export default function StudyStudentDetailsScreen() {
       isLessonModalVisible={isLessonModalVisible}
       lessonToEdit={lessonToEdit}
       lessonSubmitError={lessonSubmitError}
+      isUpdatingStudy={isUpdatingStudy}
       notification={updateToast ? {
         title: updateToast.title,
         message: updateToast.text,

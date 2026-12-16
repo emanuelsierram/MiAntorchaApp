@@ -8,7 +8,7 @@ import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { StudyLessonResponse, StudyStudentDetails } from '@/src/types/study';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 interface StudyDetailsNotification {
   title: string;
@@ -29,6 +29,7 @@ interface StudyDetailsTemplateProps {
   isLessonModalVisible: boolean;
   lessonToEdit: StudyLessonResponse | null;
   lessonSubmitError: string | null;
+  isUpdatingStudy: boolean;
   notification?: StudyDetailsNotification | null;
   onBack: () => void;
   onToggleEditing: () => void;
@@ -52,6 +53,7 @@ export function StudyDetailsTemplate({
   isLessonModalVisible,
   lessonToEdit,
   lessonSubmitError,
+  isUpdatingStudy,
   notification = null,
   onBack,
   onToggleEditing,
@@ -122,6 +124,17 @@ export function StudyDetailsTemplate({
           onDismiss={notification.onDismiss}
         />
       )}
+      {isUpdatingStudy && (
+        <View
+          accessibilityRole="progressbar"
+          accessibilityLabel="Actualizando estudio bíblico"
+          style={styles.updatingOverlay}
+        >
+          <View style={styles.updatingLoaderCard}>
+            <ActivityIndicator color={headerColor} size="large" />
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -143,5 +156,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 24,
     paddingBottom: 32,
+  },
+  updatingOverlay: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 10,
+    backgroundColor: 'rgba(15, 23, 42, 0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  updatingLoaderCard: {
+    width: 88,
+    height: 88,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
