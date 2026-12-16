@@ -64,10 +64,16 @@ export default function EstudioScreen() {
         throw new Error('El identificador de usuario de la sesión no es válido.');
       }
 
+      const age = Number(data.edad.trim());
+      if (!Number.isFinite(age) || age < 0) {
+        throw new Error('La edad debe ser un número válido.');
+      }
+
       const studyRequest: CreateStudyRequest = {
         nombrePersona: data.nombre.trim(),
         telefonoPersona: data.telefono.trim(),
         direccionPersona: data.direccion.trim(),
+        edad: age,
         estado: 'en curso',
         idUsuarioAsignado: numericUserId,
         personaQueReporta: numericUserId,

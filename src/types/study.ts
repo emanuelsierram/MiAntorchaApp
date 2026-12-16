@@ -2,6 +2,7 @@ export interface CreateStudyRequest {
   nombrePersona: string;
   telefonoPersona: string;
   direccionPersona: string;
+  edad: number;
   estado: 'en curso';
   idUsuarioAsignado: number;
   personaQueReporta: number;
