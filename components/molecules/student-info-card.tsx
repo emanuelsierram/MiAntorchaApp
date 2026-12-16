@@ -9,6 +9,7 @@ interface StudentInfoCardProps {
   id: string;
   name: string;
   weeks: string;
+  frequency?: string | null;
   onPress?: () => void;
   onDelete?: (id: string) => void | Promise<void>;
   isDeleting?: boolean;
@@ -18,6 +19,7 @@ export function StudentInfoCard({
   id,
   name,
   weeks,
+  frequency,
   onPress,
   onDelete,
   isDeleting = false,
@@ -27,6 +29,12 @@ export function StudentInfoCard({
   const { showAlert } = useAlert();
   const primaryText = '#FFFFFF';
   const secondaryText = isDark ? '#BFDBFE' : '#DCE9FF';
+  const progressLabel = frequency?.toLowerCase() === 'diario'
+    ? 'Día'
+    : frequency?.toLowerCase() === 'mensual'
+      ? 'Mes'
+      : 'Semana';
+  const displayedProgress = weeks.replace(/^Semana(?=\s)/, progressLabel);
 
   const handleDeletePress = () => {
     if (!onDelete || isDeleting) return;
@@ -68,7 +76,7 @@ export function StudentInfoCard({
           />
         </View>
         <Text numberOfLines={1} style={[styles.name, { color: primaryText }]}>{name}</Text>
-        <Text style={[styles.weeks, { color: secondaryText }]}>{weeks}</Text>
+        <Text style={[styles.weeks, { color: secondaryText }]}>{displayedProgress}</Text>
       </Pressable>
       {onDelete ? (
         <Pressable
