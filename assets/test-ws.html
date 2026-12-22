@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Prueba WebSocket Antorcha</title>
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+</head>
+<body style="font-family: sans-serif; padding: 20px;">
+  <h2>Prueba STOMP - Mi Antorcha</h2>
+  <input id="token" type="text" placeholder="Pega aquí tu JWT (sin Bearer)" style="width: 400px; padding: 8px;" />
+  <button onclick="conectar()" style="padding: 8px 16px;">Conectar y Suscribir</button>
+  <pre id="log" style="background: #1e1e1e; color: #00ff88; padding: 15px; margin-top: 15px; min-height: 200px;"></pre>
+
+  <script>
+    function log(msg) {
+      document.getElementById('log').textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+    }
+
+    function conectar() {
+      const jwt = document.getElementById('token').value.trim();
+      const client = new StompJs.Client({
+        brokerURL: 'ws://localhost:8080/ws',
+        connectHeaders: {
+          Authorization: `Bearer ${jwt}`
+        },
+        debug: (str) => log('DEBUG: ' + str),
+        onConnect: () => {
+          log('✅ CONECTADO (CONNECTED recibido)');
+          client.subscribe('/user/queue/antorcha', (message) => {
+            log('🔥 NOTIFICACIÓN RECIBIDA:\n' + message.body);
+          });
+          log('📡 Suscrito a /user/queue/antorcha');
+        },
+        onStompError: (frame) => {
+          log('❌ ERROR STOMP: ' + frame.headers['message']);
+        },
+        onWebSocketClose: () => {
+          log('🔌 Conexión cerrada');
+        }
+      });
+      client.activate();
+    }
+  </script>
+</body>
+</html>
