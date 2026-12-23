@@ -2,20 +2,25 @@ import LottieView from 'lottie-react-native';
 import { useState } from 'react';
 import { Image, StatusBar, StyleSheet, View } from 'react-native';
 
+import { TorchFlame } from '@/components/atoms/torch-flame';
+import { StatusToast } from '@/components/molecules/status-toast';
 import { GoalItem } from '@/components/organisms/goals-list';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import { ActivityItem } from '@/components/organisms/weekly-activities-list';
 import { TorchBottomSheet } from '@/components/templates/torch-bottom-sheet';
 import { ThemedView } from '@/components/themed-view';
 
-import { Colors } from '@/src/constants/theme';
-import { useColorScheme } from '@/src/hooks/use-color-scheme';
+import { useTorch } from '@/src/hooks/use-torch';
 
 export default function HomeScreen() {
-  const colorScheme = useColorScheme() ?? 'light';
-  const tintColor = Colors[colorScheme].tint;
+  const {
+    torch,
+    errorMessage,
+    dismissError,
+    levelUpNotice,
+    dismissLevelUpNotice,
+  } = useTorch();
 
-  // MOCKS
   const [activities, setActivities] = useState<ActivityItem[]>([
     { id: 'act-1', dayName: 'Domingo', dayShort: 'DOM', title: 'Visitar un enfermo', isCompleted: true },
     { id: 'act-2', dayName: 'Domingo', dayShort: 'DOM', title: 'Visitar un enfermo', isCompleted: true },
@@ -58,12 +63,9 @@ export default function HomeScreen() {
           resizeMode="contain" 
         />
         
-        {/* Lottie del fuego posicionado en la punta del mango */}
-        <LottieView
-          source={require('@/assets/animations/fire.json')} // Asegúrate de tener este archivo
-          autoPlay
-          loop
-          style={styles.torchFire}
+        <TorchFlame
+          level={torch?.nivel ?? 0}
+          progress={torch?.porcentajeProgreso ?? 0}
         />
       </View>
       
@@ -78,6 +80,25 @@ export default function HomeScreen() {
         onToggleActivity={handleToggleActivity}
       />
 
+      {errorMessage && (
+        <StatusToast
+          title="No se pudo actualizar la antorcha"
+          message={errorMessage}
+          variant="error"
+          top={80}
+          onDismiss={dismissError}
+        />
+      )}
+
+      {levelUpNotice !== null && (
+        <StatusToast
+          title={`¡Nivel ${levelUpNotice} alcanzado!`}
+          message={`Felicidades, has alcanzado el nivel ${levelUpNotice}.`}
+          variant="success"
+          top={145}
+          onDismiss={dismissLevelUpNotice}
+        />
+      )}
 
     </ThemedView>
   );
@@ -112,10 +133,4 @@ const styles = StyleSheet.create({
     top: -70, 
     marginLeft: 10     
   },
-  torchFire: {
-    position: 'absolute',
-    top: -235, // Valor negativo para que el fuego "suba" y se pose en la punta del mango
-    width: 240,
-    height: 240,
-  }
 });

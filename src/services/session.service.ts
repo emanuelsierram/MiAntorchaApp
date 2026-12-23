@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const TOKEN_KEY = 'session_token';
 const PHONE_KEY = 'session_last_phone';
+const tokenClearingListeners = new Set<() => void | Promise<void>>();
+const tokenSavedListeners = new Set<(token: string) => void>();
 
 function decodeTokenPayload(token: string): Record<string, unknown> | null {
   try {
@@ -30,6 +32,13 @@ export const SessionService = {
   saveToken: async (token: string): Promise<void> => {
     try {
       await AsyncStorage.setItem(TOKEN_KEY, token);
+      for (const listener of tokenSavedListeners) {
+        try {
+          listener(token);
+        } catch (error) {
+          console.error('Error al notificar el inicio de sesión:', error);
+        }
+      }
     } catch (error) {
       console.error('Error al guardar el token de sesión:', error);
     }
@@ -51,11 +60,29 @@ export const SessionService = {
    * Elimina el token de sesión (Cerrar sesión).
    */
   clearToken: async (): Promise<void> => {
+    for (const listener of tokenClearingListeners) {
+      try {
+        await listener();
+      } catch (error) {
+        console.error('Error al notificar el cierre de sesión:', error);
+      }
+    }
+
     try {
       await AsyncStorage.removeItem(TOKEN_KEY);
     } catch (error) {
       console.error('Error al eliminar el token de sesión:', error);
     }
+  },
+
+  onTokenClearing: (listener: () => void | Promise<void>): (() => void) => {
+    tokenClearingListeners.add(listener);
+    return () => tokenClearingListeners.delete(listener);
+  },
+
+  onTokenSaved: (listener: (token: string) => void): (() => void) => {
+    tokenSavedListeners.add(listener);
+    return () => tokenSavedListeners.delete(listener);
   },
 
   /**
