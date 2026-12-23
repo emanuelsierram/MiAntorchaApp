@@ -45,6 +45,11 @@ function parseTorchState(payload: unknown): TorchState {
     }
   }
 
+  const mitadNivelAlcanzada = payload.mitadNivelAlcanzada;
+  if (mitadNivelAlcanzada !== undefined && typeof mitadNivelAlcanzada !== 'boolean') {
+    throw new Error('La respuesta de la antorcha contiene un valor inválido para mitadNivelAlcanzada.');
+  }
+
   return {
     id,
     nivel,
@@ -56,6 +61,7 @@ function parseTorchState(payload: unknown): TorchState {
     ...(typeof payload.puntosSiguienteNivel === 'number'
       ? { puntosSiguienteNivel: payload.puntosSiguienteNivel }
       : {}),
+    ...(typeof mitadNivelAlcanzada === 'boolean' ? { mitadNivelAlcanzada } : {}),
   };
 }
 
@@ -101,7 +107,7 @@ async function getCurrent(): Promise<TorchState> {
     throw new Error(message || 'No se pudo consultar el estado de la antorcha.');
   }
 
-  console.log('TorchService.getCurrent response:', await response.clone().text()); // Log the response for debugging
+  console.log('[TorchService] TorchService.getCurrent response:', await response.clone().text()); // Log the response for debugging
 
   return parseTorchState(await response.json());
 }

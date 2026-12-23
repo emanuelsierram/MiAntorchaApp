@@ -3,11 +3,12 @@ import type { Client } from '@stomp/stompjs';
 
 import { SessionService } from '@/src/services/session.service';
 import { TorchService } from '@/src/services/torch.service';
-import type { TorchState } from '@/src/types/torch';
+import type { TorchLevel, TorchState } from '@/src/types/torch';
 
 export function useTorch() {
   const [torch, setTorch] = useState<TorchState | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [levelUpNotice, setLevelUpNotice] = useState<TorchLevel | null>(null);
 
   useEffect(() => {
     if (__DEV__) {
@@ -21,6 +22,7 @@ export function useTorch() {
     let client: Client | null = null;
     let updateVersion = 0;
     let latestLoad = 0;
+    let currentLevel: TorchLevel | null = null;
 
     const deactivateClient = (): Promise<void> => {
       const activeClient = client;
@@ -35,6 +37,8 @@ export function useTorch() {
       latestLoad += 1;
       setTorch(null);
       setErrorMessage(null);
+      setLevelUpNotice(null);
+      currentLevel = null;
       return deactivateClient();
     });
 
@@ -47,13 +51,17 @@ export function useTorch() {
       setErrorMessage(message);
     };
 
-    const updateTorch = (nextTorch: TorchState) => {
+    const updateTorch = (nextTorch: TorchState, notifyLevelUp = false) => {
       if (!isMounted || !hasSession) {
         if (__DEV__) {
           console.warn('[useTorch] Se ignoró una actualización de antorcha fuera de una sesión activa.');
         }
         return;
       }
+      if (notifyLevelUp && currentLevel !== null && nextTorch.nivel > currentLevel) {
+        setLevelUpNotice(nextTorch.nivel);
+      }
+      currentLevel = nextTorch.nivel;
       if (__DEV__) {
         console.info('[useTorch] Aplicando nivel de antorcha:', nextTorch.nivel);
       }
@@ -102,7 +110,7 @@ export function useTorch() {
         onConnected: () => {
           if (isMounted && hasSession) void loadTorch();
         },
-        onUpdate: updateTorch,
+        onUpdate: (nextTorch) => updateTorch(nextTorch, true),
         onError: reportError,
       });
 
@@ -132,6 +140,7 @@ export function useTorch() {
   }, []);
 
   const dismissError = useCallback(() => setErrorMessage(null), []);
+  const dismissLevelUpNotice = useCallback(() => setLevelUpNotice(null), []);
 
-  return { torch, errorMessage, dismissError };
+  return { torch, errorMessage, dismissError, levelUpNotice, dismissLevelUpNotice };
 }

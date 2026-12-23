@@ -13,7 +13,13 @@ import { ThemedView } from '@/components/themed-view';
 import { useTorch } from '@/src/hooks/use-torch';
 
 export default function HomeScreen() {
-  const { torch, errorMessage, dismissError } = useTorch();
+  const {
+    torch,
+    errorMessage,
+    dismissError,
+    levelUpNotice,
+    dismissLevelUpNotice,
+  } = useTorch();
 
   const [activities, setActivities] = useState<ActivityItem[]>([
     { id: 'act-1', dayName: 'Domingo', dayShort: 'DOM', title: 'Visitar un enfermo', isCompleted: true },
@@ -57,7 +63,10 @@ export default function HomeScreen() {
           resizeMode="contain" 
         />
         
-        <TorchFlame level={torch?.nivel ?? 0} />
+        <TorchFlame
+          level={torch?.nivel ?? 0}
+          progress={torch?.porcentajeProgreso ?? 0}
+        />
       </View>
       
       {/* 3. CAPA 3 (Arriba): INTERFAZ DE USUARIO */}
@@ -78,6 +87,16 @@ export default function HomeScreen() {
           variant="error"
           top={80}
           onDismiss={dismissError}
+        />
+      )}
+
+      {levelUpNotice !== null && (
+        <StatusToast
+          title={`¡Nivel ${levelUpNotice} alcanzado!`}
+          message={`Felicidades, has alcanzado el nivel ${levelUpNotice}.`}
+          variant="success"
+          top={145}
+          onDismiss={dismissLevelUpNotice}
         />
       )}
 

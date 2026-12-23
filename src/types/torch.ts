@@ -11,4 +11,5 @@ export interface TorchState {
   totalPuntos?: number;
   porcentajeProgreso?: number;
   puntosSiguienteNivel?: number;
+  mitadNivelAlcanzada?: boolean;
 }
