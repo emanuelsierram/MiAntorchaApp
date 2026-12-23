@@ -1,9 +1,9 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { FormInputField } from '@/components/molecules/form-input-field';
 import { SectionHeader } from '@/components/molecules/section-header';
+import { STUDY_FREQUENCY_OPTIONS } from '@/src/constants/study';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
-import { STUDY_FREQUENCY_OPTIONS } from '@/src/constants/study';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { Alert, Modal, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -147,7 +147,7 @@ export function AddStudyForm({ onSubmit }: AddStudyFormProps) {
       >
         <FormInputField
           iconName="calendar"
-          label="Fecha de inicialización"
+          label="Fecha de realización"
           placeholder="Selecciona una fecha"
           value={fechaInicializacion ? formatDateForDisplay(selectedDate) : ''}
           onChangeText={() => undefined}
