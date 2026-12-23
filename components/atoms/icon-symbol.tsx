@@ -37,6 +37,8 @@ const MAPPING = {
   'checkmark': 'check',
   'pencil': 'edit',
   'calendar': 'calendar-today',
+  'briefcase.fill': 'work',
+  'magnifyingglass': 'search',
   'target': 'track-changes',
 
   // Metas y Actividades
