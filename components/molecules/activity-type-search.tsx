@@ -1,5 +1,5 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
-import { ActivitySelection, ActivityType } from '@/src/constants/activities';
+import { ACTIVITY_TYPE_ICONS, ActivitySelection, ActivityType } from '@/src/constants/activities';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { useMemo, useState } from 'react';
@@ -12,14 +12,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-
-const ACTIVITY_TYPE_ICONS: Record<string, React.ComponentProps<typeof IconSymbol>['name']> = {
-  PREDICACION_CALLE: 'book.fill',
-  PREDICACION_GRUPO_PEQUENO: 'person.2.fill',
-  VISITA_AMIGO_ESPERANZA: 'house.fill',
-  REPARTIR_LITERATURAS: 'briefcase.fill',
-  HABLAR_DE_CRISTO: 'text.bubble.fill',
-};
 
 interface ActivityTypeSearchProps {
   activityTypes: ActivityType[];

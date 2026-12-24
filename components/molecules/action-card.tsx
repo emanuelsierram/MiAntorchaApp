@@ -9,8 +9,10 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 interface ActionCardProps {
     title: string;
     subtitle?: string;
+    subtitleIconName?: React.ComponentProps<typeof IconSymbol>['name'];
     leftIconName: React.ComponentProps<typeof IconSymbol>['name'];
-    onPress: () => void;
+    onPress?: () => void;
+    disabled?: boolean;
     showArrow?: boolean;
     noIconBackground?: boolean;
     iconColor?: string;
@@ -24,8 +26,10 @@ interface ActionCardProps {
 export function ActionCard({
     title,
     subtitle,
+    subtitleIconName,
     leftIconName,
     onPress,
+    disabled = false,
     showArrow = true,
     noIconBackground = false,
     iconColor,
@@ -58,6 +62,7 @@ export function ActionCard({
                 flat && styles.flatCardContainer
             ]}
             onPress={onPress}
+            disabled={disabled || !onPress}
             activeOpacity={0.8}
         >
             {/* Átomo Izquierdo: Tu CircularIcon o Icono sin fondo */}
@@ -86,7 +91,12 @@ export function ActionCard({
             {/* Centro: Contenedor de Textos */}
             <View style={styles.textContainer}>
                 <Text style={[styles.title, { color: resolvedTitleColor }, flat && styles.flatTitle, drawerText && styles.drawerTitle]}>{title}</Text>
-                {!!subtitle && <Text style={[styles.subtitle, { color: subtitleColor }, flat && styles.flatSubtitle, drawerText && styles.drawerSubtitle]}>{subtitle}</Text>}
+                {!!subtitle && (
+                    <View style={styles.subtitleContainer}>
+                        {subtitleIconName && <IconSymbol name={subtitleIconName} size={14} color={subtitleColor} />}
+                        <Text style={[styles.subtitle, { color: subtitleColor }, flat && styles.flatSubtitle, drawerText && styles.drawerSubtitle]}>{subtitle}</Text>
+                    </View>
+                )}
             </View>
 
             {/* Elemento adicional a la derecha */}
@@ -163,6 +173,11 @@ const styles = StyleSheet.create({
     subtitle: {
         fontSize: 14,
         lineHeight: 20,              // Mejora la legibilidad en textos de varias líneas
+    },
+    subtitleContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 5,
     },
     flatSubtitle: {
         fontSize: 12,
