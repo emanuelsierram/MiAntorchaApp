@@ -2,10 +2,11 @@ import { PrimaryButton } from '@/components/atoms/primary-button';
 import { ActivityTypeSearch } from '@/components/molecules/actividades/activity-type-search';
 import { FormInputField } from '@/components/molecules/form-input-field';
 import { SectionHeader } from '@/components/molecules/section-header';
-import { ACTIVITY_TYPES, ActivitySelection, ActivityType } from '@/src/constants/activities';
+import { ActivityType } from '@/src/constants/activities';
+import { ActividadesService } from '@/src/services/actividades.service';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Platform,
@@ -24,7 +25,7 @@ function getTomorrow() {
 
 function formatDateForRequest(date: Date) {
   const pad = (value: number) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T00:00:00`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function formatDateForDisplay(date: Date) {
@@ -32,36 +33,62 @@ function formatDateForDisplay(date: Date) {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
 }
 
-export type ActivityFormData =
-  | {
-      tipoActividadId: number;
-      tipoActividadCodigo: string;
-      fechaRealizacion: string;
-    }
-  | {
-      tipoActividadId: null;
-      tipoActividadCodigo: 'OTRA';
-      nombreOtraActividad: string;
-      fechaRealizacion: string;
-    };
-
-interface AddActivityFormProps {
-  onSubmit?: (data: ActivityFormData) => Promise<void>;
-  activityTypes?: ActivityType[];
+export interface ActivityFormData {
+  tipoActividadId: number;
+  tipoActividadCodigo: string;
+  fechaRealizacion: string;
+  descripcionOtro?: string;
 }
 
-export function AddActivityForm({
-  onSubmit,
-  activityTypes = ACTIVITY_TYPES,
-}: AddActivityFormProps) {
-  const [selectedType, setSelectedType] = useState<ActivitySelection | null>(null);
+interface AddActivityFormProps {
+  onSubmit: (data: ActivityFormData) => Promise<boolean>;
+}
+
+export function AddActivityForm({ onSubmit }: AddActivityFormProps) {
+  const [activityTypes, setActivityTypes] = useState<ActivityType[]>([]);
+  const [selectedType, setSelectedType] = useState<ActivityType | null>(null);
   const [otherActivity, setOtherActivity] = useState('');
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoadingTypes, setIsLoadingTypes] = useState(true);
+  const [typeLoadError, setTypeLoadError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const isDark = useColorScheme() === 'dark';
   const cardBg = isDark ? '#1E293B' : '#FFFFFF';
   const cardBorder = isDark ? '#334155' : '#EEF2FA';
+
+  const handleRetryActivityTypes = () => {
+    setIsLoadingTypes(true);
+    setTypeLoadError(null);
+    setLoadAttempt((attempt) => attempt + 1);
+  };
+
+  useEffect(() => {
+    let isMounted = true;
+    const controller = new AbortController();
+
+    void ActividadesService.getTypes(controller.signal)
+      .then((types) => {
+        if (isMounted) setActivityTypes(types);
+      })
+      .catch((error: unknown) => {
+        if (!isMounted) return;
+        const message = error instanceof Error
+          ? error.message
+          : 'No se pudieron cargar los tipos de actividad.';
+        console.error('[ActividadesService] Error al cargar tipos de actividad:', error);
+        setTypeLoadError(message);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingTypes(false);
+      });
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
+  }, [loadAttempt]);
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
@@ -71,39 +98,32 @@ export function AddActivityForm({
       return;
     }
 
-    if (selectedType.kind === 'other' && !otherActivity.trim()) {
+    if (selectedType.codigo === 'OTRO' && !otherActivity.trim()) {
       Alert.alert('Atención', 'Escribe el nombre de la otra actividad.');
-      return;
-    }
-
-    if (!onSubmit) {
-      Alert.alert(
-        'Registro próximamente',
-        'El formulario estará listo para registrar actividades cuando se conecte el servicio.',
-      );
       return;
     }
 
     setIsSubmitting(true);
     try {
       const fechaRealizacion = formatDateForRequest(selectedDate);
-      const data: ActivityFormData = selectedType.kind === 'other'
-        ? {
-            tipoActividadId: null,
-            tipoActividadCodigo: 'OTRA',
-            nombreOtraActividad: otherActivity.trim(),
-            fechaRealizacion,
-          }
-        : {
-            tipoActividadId: selectedType.activityType.id,
-            tipoActividadCodigo: selectedType.activityType.codigo,
-            fechaRealizacion,
-          };
+      const data: ActivityFormData = {
+        tipoActividadId: selectedType.id,
+        tipoActividadCodigo: selectedType.codigo,
+        fechaRealizacion,
+        ...(selectedType.codigo === 'OTRO' ? { descripcionOtro: otherActivity.trim() } : {}),
+      };
 
-      await onSubmit(data);
+      const submitted = await onSubmit(data);
+      if (!submitted) return;
+
       setSelectedType(null);
       setOtherActivity('');
       setSelectedDate(null);
+    } catch (error) {
+      Alert.alert(
+        'No se pudo registrar la actividad',
+        error instanceof Error ? error.message : 'Intenta nuevamente.',
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -119,13 +139,16 @@ export function AddActivityForm({
       <ActivityTypeSearch
         activityTypes={activityTypes}
         selectedType={selectedType}
-        onSelect={(selection) => {
-          setSelectedType(selection);
-          if (selection.kind !== 'other') setOtherActivity('');
+        onSelect={(activityType) => {
+          setSelectedType(activityType);
+          if (activityType.codigo !== 'OTRO') setOtherActivity('');
         }}
+        isLoading={isLoadingTypes}
+        errorMessage={typeLoadError}
+        onRetry={handleRetryActivityTypes}
       />
 
-      {selectedType?.kind === 'other' && (
+      {selectedType?.codigo === 'OTRO' && (
         <FormInputField
           iconName="pencil"
           label="Nombre de la actividad"

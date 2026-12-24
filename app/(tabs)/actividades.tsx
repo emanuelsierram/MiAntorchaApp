@@ -1,13 +1,18 @@
 import { Banner } from '@/components/molecules/actividades/banner';
+import { LoadingOverlay } from '@/components/molecules/loading-overlay';
+import { StatusToast } from '@/components/molecules/status-toast';
+import type { StatusToastVariant } from '@/components/molecules/status-toast';
 import { ActivityHistoryPreview } from '@/components/organisms/actividades/activity-history-preview';
 import { AddActivityForm } from '@/components/organisms/actividades/add-activity-form';
+import type { ActivityFormData } from '@/components/organisms/actividades/add-activity-form';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import { ThemedView } from '@/components/themed-view';
 import { ActivityHistoryItem } from '@/src/constants/activities';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
+import { ActividadesService } from '@/src/services/actividades.service';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ComponentRef, useRef } from 'react';
+import { ComponentRef, useCallback, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 const PREVIEW_ACTIVITIES: ActivityHistoryItem[] = [
@@ -77,17 +82,57 @@ export default function ActivitiesScreen() {
   const router = useRouter();
   const scrollRef = useRef<ComponentRef<typeof ScrollView> | null>(null);
   const tintColor = useThemeColor({}, 'tint');
+  const [isAddingActivity, setIsAddingActivity] = useState(false);
+  const [topNavBarHeight, setTopNavBarHeight] = useState(0);
+  const [notification, setNotification] = useState<{
+    title: string;
+    message: string;
+    variant: StatusToastVariant;
+  } | null>(null);
+  const dismissNotification = useCallback(() => setNotification(null), []);
+
+  const handleAddActivity = async (data: ActivityFormData): Promise<boolean> => {
+    setNotification(null);
+    setIsAddingActivity(true);
+    try {
+      await ActividadesService.create({
+        idTipoActividad: data.tipoActividadId,
+        descripcionOtro: data.descripcionOtro ?? null,
+        fechaRealizacion: data.fechaRealizacion,
+        informarObra: false,
+        observaciones: null,
+      });
+      setNotification({
+        title: 'Actividad registrada',
+        message: 'La actividad se registró correctamente.',
+        variant: 'success',
+      });
+      return true;
+    } catch (error) {
+      console.error('[ActivitiesScreen] Error al registrar actividad:', error);
+      setNotification({
+        title: 'No se pudo registrar la actividad',
+        message: error instanceof Error ? error.message : 'Intenta nuevamente.',
+        variant: 'error',
+      });
+      return false;
+    } finally {
+      setIsAddingActivity(false);
+    }
+  };
 
   return (
     <ThemedView style={styles.container}>
       <StatusBar style="light" />
       <View style={[styles.header, { backgroundColor: tintColor }]}>
-        <TopNavBar
-          title="Actividades"
-          showLeftIcon
-          showMenuIcon={true}
-          onLeftIconPress={() => router.back()}
-        />
+        <View onLayout={(event) => setTopNavBarHeight(event.nativeEvent.layout.height)}>
+          <TopNavBar
+            title="Actividades"
+            showLeftIcon
+            showMenuIcon={true}
+            onLeftIconPress={() => router.back()}
+          />
+        </View>
       </View>
       <ScrollView
         ref={scrollRef}
@@ -96,9 +141,22 @@ export default function ActivitiesScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Banner onAddActivity={() => scrollRef.current?.scrollToEnd({ animated: true })} />
-        <AddActivityForm />
+        <AddActivityForm onSubmit={handleAddActivity} />
         <ActivityHistoryPreview activities={PREVIEW_ACTIVITIES} />
       </ScrollView>
+      {notification && topNavBarHeight > 0 && (
+        <StatusToast
+          title={notification.title}
+          message={notification.message}
+          variant={notification.variant}
+          top={topNavBarHeight + 8}
+          onDismiss={dismissNotification}
+        />
+      )}
+      <LoadingOverlay
+        visible={isAddingActivity}
+        accessibilityLabel="Registrando actividad"
+      />
     </ThemedView>
   );
 }

@@ -1,9 +1,11 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
-import { ACTIVITY_TYPE_ICONS, ActivitySelection, ActivityType } from '@/src/constants/activities';
+import { Image } from 'expo-image';
+import { ACTIVITY_TYPE_ICONS, ActivityType } from '@/src/constants/activities';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Modal,
   Pressable,
@@ -15,14 +17,20 @@ import {
 
 interface ActivityTypeSearchProps {
   activityTypes: ActivityType[];
-  selectedType: ActivitySelection | null;
-  onSelect: (selection: ActivitySelection) => void;
+  selectedType: ActivityType | null;
+  onSelect: (activityType: ActivityType) => void;
+  isLoading: boolean;
+  errorMessage: string | null;
+  onRetry: () => void;
 }
 
 export function ActivityTypeSearch({
   activityTypes,
   selectedType,
   onSelect,
+  isLoading,
+  errorMessage,
+  onRetry,
 }: ActivityTypeSearchProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -33,17 +41,13 @@ export function ActivityTypeSearch({
   const mutedColor = isDark ? '#94A3B8' : '#64748B';
   const borderColor = isDark ? '#334155' : '#DCE5F5';
 
-  const filteredOptions = useMemo((): ActivitySelection[] => {
+  const filteredActivityTypes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    const activityOptions = activityTypes.filter(
+    return activityTypes.filter(
       (activityType) =>
         activityType.activo &&
         activityType.nombre.toLocaleLowerCase().includes(query),
-    ).map((activityType) => ({ kind: 'activity' as const, activityType }));
-
-    return 'otra actividad'.includes(query)
-      ? [...activityOptions, { kind: 'other' }]
-      : activityOptions;
+    );
   }, [activityTypes, search]);
 
   const closeModal = () => {
@@ -51,11 +55,7 @@ export function ActivityTypeSearch({
     setSearch('');
   };
 
-  const selectedLabel = selectedType
-    ? selectedType.kind === 'other'
-      ? 'Otra actividad'
-      : selectedType.activityType.nombre
-    : null;
+  const isDisabled = isLoading || errorMessage !== null;
 
   return (
     <>
@@ -68,16 +68,39 @@ export function ActivityTypeSearch({
           accessibilityRole="button"
           accessibilityLabel="Buscar tipo de actividad"
           onPress={() => setIsOpen(true)}
+          disabled={isDisabled}
           style={[styles.selector, { backgroundColor: cardColor, borderColor: tintColor }]}
         >
           <Text
             numberOfLines={1}
-            style={[styles.selectorText, { color: selectedLabel ? textColor : mutedColor }]}
+            style={[styles.selectorText, { color: selectedType ? textColor : mutedColor }]}
           >
-            {selectedLabel ?? 'Selecciona un tipo'}
+            {isLoading
+              ? 'Cargando tipos de actividad...'
+              : errorMessage
+                ? 'Tipos de actividad no disponibles'
+                : selectedType?.nombre ?? 'Selecciona un tipo'}
           </Text>
-          <IconSymbol name="chevron.down" size={21} color={tintColor} />
+          {isLoading ? (
+            <ActivityIndicator size="small" color={tintColor} />
+          ) : (
+            <IconSymbol name="chevron.down" size={21} color={tintColor} />
+          )}
         </Pressable>
+        {errorMessage ? (
+          <View style={styles.errorContainer}>
+            <Text style={[styles.errorText, { color: isDark ? '#FCA5A5' : '#B91C1C' }]}>
+              {errorMessage}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onRetry}
+              style={styles.retryButton}
+            >
+              <Text style={[styles.retryText, { color: tintColor }]}>Reintentar</Text>
+            </Pressable>
+          </View>
+        ) : null}
       </View>
 
       <Modal
@@ -94,7 +117,17 @@ export function ActivityTypeSearch({
             style={StyleSheet.absoluteFill}
           />
           <View style={[styles.modalContent, { backgroundColor: cardColor }]}>
-            <Text style={[styles.modalTitle, { color: textColor }]}>Tipo de actividad</Text>
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: textColor }]}>Tipo de actividad</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Cerrar selector de actividad"
+                onPress={closeModal}
+                style={styles.closeButton}
+              >
+                <IconSymbol name="xmark" size={20} color={mutedColor} />
+              </Pressable>
+            </View>
             <View style={[styles.searchInputContainer, { borderColor }]}>
               <IconSymbol name="magnifyingglass" size={19} color={mutedColor} />
               <TextInput
@@ -108,14 +141,12 @@ export function ActivityTypeSearch({
               />
             </View>
             <FlatList
-              data={filteredOptions}
-              keyExtractor={(item) =>
-                item.kind === 'other' ? 'other' : String(item.activityType.id)
-              }
+              data={filteredActivityTypes}
+              keyExtractor={(item) => String(item.id)}
               keyboardShouldPersistTaps="handled"
               ListEmptyComponent={
                 <Text style={[styles.emptyText, { color: mutedColor }]}>
-                  No se encontraron actividades.
+                  No se encontraron tipos de actividad.
                 </Text>
               }
               renderItem={({ item }) => (
@@ -128,19 +159,21 @@ export function ActivityTypeSearch({
                   style={[styles.activityOption, { borderBottomColor: borderColor }]}
                 >
                   <View style={[styles.activityIcon, { backgroundColor: isDark ? '#1E3A8A' : '#E8F0FF' }]}>
-                    <IconSymbol
-                      name={
-                        item.kind === 'other'
-                          ? 'plus'
-                          : ACTIVITY_TYPE_ICONS[item.activityType.codigo] ?? 'list.bullet'
-                      }
-                      size={22}
-                      color={tintColor}
-                    />
+                    {item.imgIcon ? (
+                      <Image
+                        contentFit="contain"
+                        source={{ uri: item.imgIcon }}
+                        style={styles.activityImage}
+                      />
+                    ) : (
+                      <IconSymbol
+                        name={ACTIVITY_TYPE_ICONS[item.codigo] ?? 'list.bullet'}
+                        size={22}
+                        color={tintColor}
+                      />
+                    )}
                   </View>
-                  <Text style={[styles.activityName, { color: textColor }]}>
-                    {item.kind === 'other' ? 'Otra actividad' : item.activityType.nombre}
-                  </Text>
+                  <Text style={[styles.activityName, { color: textColor }]}>{item.nombre}</Text>
                 </Pressable>
               )}
               style={styles.activityList}
@@ -176,6 +209,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
+  errorContainer: {
+    marginTop: 8,
+    gap: 6,
+  },
+  errorText: {
+    fontSize: 13,
+  },
+  retryButton: {
+    alignSelf: 'flex-start',
+    paddingVertical: 4,
+  },
+  retryText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
   selectorText: {
     flex: 1,
     fontSize: 15,
@@ -197,9 +245,21 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
   },
   modalTitle: {
+    flex: 1,
     fontSize: 18,
     fontWeight: '700',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 16,
+  },
+  closeButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   searchInputContainer: {
     minHeight: 46,
@@ -233,6 +293,10 @@ const styles = StyleSheet.create({
     borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  activityImage: {
+    width: 24,
+    height: 24,
   },
   activityName: {
     flex: 1,
