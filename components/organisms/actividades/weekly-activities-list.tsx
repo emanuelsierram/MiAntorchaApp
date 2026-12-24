@@ -19,6 +19,7 @@ interface WeeklyActivitiesListProps {
 
 export function WeeklyActivitiesList({ activities, onToggleActivity }: WeeklyActivitiesListProps) {
   const tintColor = useThemeColor({}, 'tint');
+  const hasMultipleDays = new Set(activities.map((activity) => activity.dayName)).size > 1;
 
   return (
     <View style={styles.container}>
@@ -30,9 +31,13 @@ export function WeeklyActivitiesList({ activities, onToggleActivity }: WeeklyAct
         
         // 2. ¿Es el primer elemento de TODA LA LISTA? (Para ocultar la línea de arriba)
         const isFirstOfList = index === 0;
-        
-        // 3. ¿Es el último elemento de TODA LA LISTA? (Para ocultar la línea de abajo)
-        const isLastOfList = index === activities.length - 1;
+        const isLastDayGroup = !activities
+          .slice(index + 1)
+          .some((nextActivity) => nextActivity.dayName !== activity.dayName);
+        const showDayConnector = hasMultipleDays && !isLastDayGroup;
+        const showTopLine = hasMultipleDays &&
+          !isFirstOfList &&
+          (!isLastDayGroup || isFirstOfDay);
 
         return (
           <View key={activity.id} style={styles.timelineRow}>
@@ -50,7 +55,12 @@ export function WeeklyActivitiesList({ activities, onToggleActivity }: WeeklyAct
             {/* Columna Central: Línea de tiempo */}
             <View style={styles.timelineCenter}>
               {/* Arriba: Transparente SOLO si es el primero de toda la lista */}
-              <View style={[styles.topLine, { backgroundColor: isFirstOfList ? 'transparent' : tintColor }]} />
+              <View
+                style={[
+                  styles.topLine,
+                  { backgroundColor: showTopLine ? tintColor : 'transparent' },
+                ]}
+              />
               
               {/* Medio: Punto si inicia el día, línea continua si es continuación */}
               {isFirstOfDay ? (
@@ -59,11 +69,21 @@ export function WeeklyActivitiesList({ activities, onToggleActivity }: WeeklyAct
                   <IconSymbol name="checkmark" size={12} color="#FFF" />
                 </View>
               ) : (
-                <View style={[styles.centerLine, { backgroundColor: tintColor }]} />
+                <View
+                  style={[
+                    styles.centerLine,
+                    { backgroundColor: showDayConnector ? tintColor : 'transparent' },
+                  ]}
+                />
               )}
 
               {/* Abajo: Transparente SOLO si es el último de toda la lista */}
-              <View style={[styles.bottomLine, { backgroundColor: isLastOfList ? 'transparent' : tintColor }]} />
+              <View
+                style={[
+                  styles.bottomLine,
+                  { backgroundColor: showDayConnector ? tintColor : 'transparent' },
+                ]}
+              />
             </View>
 
             {/* Columna Derecha */}
@@ -103,8 +123,9 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   timelineCenter: {
-    width: 30,
+    width: 20,
     alignItems: 'center',
+    transform: [{ translateX: -4 }],
   },
   topLine: {
     width: 2,

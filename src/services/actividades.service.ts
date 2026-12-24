@@ -1,4 +1,4 @@
-import type { ActivityType } from '@/src/constants/activities';
+import type { ActivityHistoryItem, ActivityType } from '@/src/constants/activities';
 import { SessionService } from '@/src/services/session.service';
 
 const API_URL = 'https://portex-2scu.onrender.com/api/actividades/tipos';
@@ -69,7 +69,125 @@ function parseCreatedActivityId(value: unknown): number {
   return value.valor;
 }
 
+function isValidDateOnly(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const parsedDate = new Date(Date.UTC(year, month - 1, day));
+  return year >= 1000 &&
+    parsedDate.getUTCFullYear() === year &&
+    parsedDate.getUTCMonth() === month - 1 &&
+    parsedDate.getUTCDate() === day;
+}
+
+function parseActivity(value: unknown): ActivityHistoryItem {
+  if (!isRecord(value)) {
+    throw new Error('Una actividad recibida no tiene un formato válido.');
+  }
+
+  const {
+    id,
+    idUsuario,
+    idTipoActividad,
+    codigoTipoActividad,
+    nombreTipoActividad,
+    descripcionOtro,
+    estado,
+    fechaRealizacion,
+    informarObra,
+    observaciones,
+  } = value;
+
+  if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 1) {
+    throw new Error('Una actividad no tiene un identificador válido.');
+  }
+  if (typeof idUsuario !== 'string' || idUsuario.trim().length === 0) {
+    throw new Error(`La actividad "${id}" no tiene un usuario válido.`);
+  }
+  if (typeof idTipoActividad !== 'number' ||
+    !Number.isSafeInteger(idTipoActividad) || idTipoActividad < 1) {
+    throw new Error(`La actividad "${id}" no tiene un tipo válido.`);
+  }
+  if (typeof codigoTipoActividad !== 'string' || codigoTipoActividad.trim().length === 0) {
+    throw new Error(`La actividad "${id}" no tiene un código de tipo válido.`);
+  }
+  if (typeof nombreTipoActividad !== 'string' || nombreTipoActividad.trim().length === 0) {
+    throw new Error(`La actividad "${id}" no tiene un nombre válido.`);
+  }
+  if (descripcionOtro !== null && typeof descripcionOtro !== 'string') {
+    throw new Error(`La actividad "${id}" no tiene una descripción válida.`);
+  }
+  if (typeof estado !== 'string' || estado.trim().length === 0) {
+    throw new Error(`La actividad "${id}" no tiene un estado válido.`);
+  }
+  if (!isValidDateOnly(fechaRealizacion)) {
+    throw new Error(`La actividad "${id}" no tiene una fecha de realización válida.`);
+  }
+  if (typeof informarObra !== 'boolean') {
+    throw new Error(`La actividad "${id}" no tiene un indicador de obra válido.`);
+  }
+  if (observaciones !== null && typeof observaciones !== 'string') {
+    throw new Error(`La actividad "${id}" no tiene observaciones válidas.`);
+  }
+
+  return {
+    id,
+    idUsuario,
+    idTipoActividad,
+    codigoTipoActividad,
+    nombreTipoActividad,
+    descripcionOtro,
+    estado,
+    fechaRealizacion,
+    informarObra,
+    observaciones,
+  };
+}
+
 export const ActividadesService = {
+  getMine: async (signal?: AbortSignal): Promise<ActivityHistoryItem[]> => {
+    const requestStartedAt = Date.now();
+    console.info('[ActividadesService] Consultando actividades propias:', ACTIVITIES_API_URL);
+    const headers = await getRequiredAuthHeaders();
+    let response: Response;
+    try {
+      response = await fetch(ACTIVITIES_API_URL, { headers, signal });
+    } catch (error) {
+      if (signal?.aborted) {
+        console.info('[ActividadesService] Consulta de actividades cancelada.');
+      } else {
+        console.error('[ActividadesService] Error de red al consultar actividades:', error);
+      }
+      throw error;
+    }
+
+    console.info('[ActividadesService] Respuesta de actividades propias:', {
+      status: response.status,
+      statusText: response.statusText,
+      durationMs: Date.now() - requestStartedAt,
+    });
+
+    if (!response.ok) {
+      const message = (await response.text()).trim();
+      console.error('[ActividadesService] La API respondió con error al consultar actividades:', response.status);
+      throw new Error(message || 'No se pudieron cargar las actividades.');
+    }
+
+    const payload: unknown = await response.json();
+    if (!Array.isArray(payload)) {
+      console.error('[ActividadesService] La respuesta no contiene una lista de actividades.');
+      throw new Error('La respuesta de actividades no tiene un formato válido.');
+    }
+
+    const activities = payload.map(parseActivity);
+    console.info('[ActividadesService] Actividades propias cargadas:', activities.length);
+    return activities;
+  },
+
   getTypes: async (signal?: AbortSignal): Promise<ActivityType[]> => {
     const requestStartedAt = Date.now();
     console.info('[ActividadesService] Consultando tipos de actividad:', API_URL);
