@@ -4,20 +4,19 @@ import { Image, StatusBar, StyleSheet, View } from 'react-native';
 
 import { TorchFlame } from '@/components/atoms/torch-flame';
 import { StatusToast } from '@/components/molecules/status-toast';
-import type { StatusToastVariant } from '@/components/molecules/status-toast';
-import { GoalItem } from '@/components/organisms/antorcha/goals-list';
-import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import type {
   ActivityItem,
   ActivityTaskUpdate,
 } from '@/components/organisms/actividades/weekly-activities-list';
+import { GoalItem } from '@/components/organisms/antorcha/goals-list';
+import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import { TorchBottomSheet } from '@/components/templates/antorcha/torch-bottom-sheet';
 import { ThemedView } from '@/components/themed-view';
-import { ACTIVITY_TYPE_ICONS } from '@/src/constants/activities';
 import type { ActivityHistoryItem } from '@/src/constants/activities';
+import { ACTIVITY_TYPE_ICONS } from '@/src/constants/activities';
+import { useTorch } from '@/src/hooks/use-torch';
 import { ActividadesService } from '@/src/services/actividades.service';
 import { useFocusEffect } from 'expo-router';
-import { useTorch } from '@/src/hooks/use-torch';
 
 const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const DAY_SHORT_NAMES = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
@@ -77,11 +76,6 @@ export default function HomeScreen() {
 
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [activitiesLoadError, setActivitiesLoadError] = useState<string | null>(null);
-  const [activityUpdateNotice, setActivityUpdateNotice] = useState<{
-    title: string;
-    message: string;
-    variant: StatusToastVariant;
-  } | null>(null);
 
   const [goals] = useState<GoalItem[]>([
     { id: 'goal-1', title: 'Estudios Bíblicos completados', iconName: 'book.circle', currentValue: 1, totalValue: 5 },
@@ -101,7 +95,6 @@ export default function HomeScreen() {
       normalizedPreviousObservations !== update.observaciones ||
       activity.informarObra !== update.informarObra;
 
-    setActivityUpdateNotice(null);
     try {
       if (detailsChanged) {
         await ActividadesService.update(activityId, {
@@ -119,11 +112,6 @@ export default function HomeScreen() {
           ? { ...item, ...update, isCompleted: true }
           : item,
       ));
-      setActivityUpdateNotice({
-        title: 'Tarea completada',
-        message: 'La actividad se completó correctamente.',
-        variant: 'success',
-      });
     } catch (error) {
       console.error('[HomeScreen] Error al completar actividad:', error);
       throw error;
@@ -131,7 +119,6 @@ export default function HomeScreen() {
   };
 
   const dismissActivitiesLoadError = useCallback(() => setActivitiesLoadError(null), []);
-  const dismissActivityUpdateNotice = useCallback(() => setActivityUpdateNotice(null), []);
 
   useFocusEffect(
     useCallback(() => {
@@ -211,11 +198,11 @@ export default function HomeScreen() {
 
       {levelUpNotice !== null && (
         <StatusToast
-          title={`¡Nivel ${levelUpNotice} alcanzado!`}
-          message={`Felicidades, has alcanzado el nivel ${levelUpNotice}.`}
+          message={`¡Nivel ${levelUpNotice} alcanzado!`}
           variant="success"
-          top={145}
+          top={80}
           onDismiss={dismissLevelUpNotice}
+          presentation="torch"
         />
       )}
 
@@ -226,16 +213,6 @@ export default function HomeScreen() {
           variant="error"
           top={210}
           onDismiss={dismissActivitiesLoadError}
-        />
-      )}
-
-      {activityUpdateNotice && (
-        <StatusToast
-          title={activityUpdateNotice.title}
-          message={activityUpdateNotice.message}
-          variant={activityUpdateNotice.variant}
-          top={80}
-          onDismiss={dismissActivityUpdateNotice}
         />
       )}
 

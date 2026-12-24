@@ -220,7 +220,7 @@ export const ActividadesService = {
 
   getMine: async (signal?: AbortSignal): Promise<ActivityHistoryItem[]> => {
     const requestStartedAt = Date.now();
-    console.info('[ActividadesService] Consultando actividades propias:', ACTIVITIES_API_URL);
+    console.info('[ActividadesService] Consultando actividades propias');
     const headers = await getRequiredAuthHeaders();
     let response: Response;
     try {

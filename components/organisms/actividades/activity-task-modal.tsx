@@ -3,7 +3,6 @@ import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { PrimaryButton } from '@/components/atoms/primary-button';
 import { FormInputField } from '@/components/molecules/form-input-field';
 import { SectionHeader } from '@/components/molecules/section-header';
-import { LoadingOverlay } from '@/components/molecules/loading-overlay';
 import { StatusToast } from '@/components/molecules/status-toast';
 import type { StatusToastVariant } from '@/components/molecules/status-toast';
 import type { ActivityItem, ActivityTaskUpdate } from '@/components/organisms/actividades/weekly-activities-list';
@@ -62,16 +61,32 @@ export function ActivityTaskModal({ activity, onCancel, onComplete }: ActivityTa
     onCancel();
   };
 
+  const animateProgressTo = (toValue: number, duration: number) =>
+    new Promise<void>((resolve) => {
+      progressAnimation.current = Animated.timing(progress, {
+        toValue,
+        duration,
+        useNativeDriver: false,
+      });
+      progressAnimation.current.start(() => resolve());
+    });
+
   const submitCompletion = async () => {
     setIsSubmitting(true);
     setRequestNotice(null);
     try {
-      await onComplete({
-        observaciones: observaciones.trim() || null,
-        informarObra,
-      });
+      await Promise.all([
+        onComplete({
+          observaciones: observaciones.trim() || null,
+          informarObra,
+        }),
+        animateProgressTo(0.9, 1000),
+      ]);
+      await animateProgressTo(1, 250);
+      await new Promise<void>((resolve) => setTimeout(resolve, 250));
       onCancel();
     } catch (error) {
+      progressAnimation.current?.stop();
       setRequestNotice({
         title: 'No se pudo completar la actividad',
         message: error instanceof Error ? error.message : 'Intenta nuevamente.',
@@ -94,14 +109,7 @@ export function ActivityTaskModal({ activity, onCancel, onComplete }: ActivityTa
     setObservationError(null);
     setIsCompleting(true);
     progress.setValue(0);
-    progressAnimation.current = Animated.timing(progress, {
-      toValue: 1,
-      duration: 1000,
-      useNativeDriver: false,
-    });
-    progressAnimation.current.start(({ finished }) => {
-      if (finished) void submitCompletion();
-    });
+    void submitCompletion();
   };
 
   return (
@@ -195,10 +203,6 @@ export function ActivityTaskModal({ activity, onCancel, onComplete }: ActivityTa
             />
           </ScrollView>
         </View>
-        <LoadingOverlay
-          visible={isSubmitting}
-          accessibilityLabel="Actualizando actividad"
-        />
         {requestNotice && (
           <StatusToast
             title={requestNotice.title}
