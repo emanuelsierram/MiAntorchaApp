@@ -4,11 +4,16 @@ import { Image, StatusBar, StyleSheet, View } from 'react-native';
 
 import { TorchFlame } from '@/components/atoms/torch-flame';
 import { StatusToast } from '@/components/molecules/status-toast';
+import type { StatusToastVariant } from '@/components/molecules/status-toast';
 import { GoalItem } from '@/components/organisms/antorcha/goals-list';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
-import { ActivityItem } from '@/components/organisms/actividades/weekly-activities-list';
+import type {
+  ActivityItem,
+  ActivityTaskUpdate,
+} from '@/components/organisms/actividades/weekly-activities-list';
 import { TorchBottomSheet } from '@/components/templates/antorcha/torch-bottom-sheet';
 import { ThemedView } from '@/components/themed-view';
+import { ACTIVITY_TYPE_ICONS } from '@/src/constants/activities';
 import type { ActivityHistoryItem } from '@/src/constants/activities';
 import { ActividadesService } from '@/src/services/actividades.service';
 import { useFocusEffect } from 'expo-router';
@@ -43,8 +48,16 @@ function getUpcomingActivities(activities: ActivityHistoryItem[], today = new Da
 
       return [{
           id: String(activity.id),
+          idTipoActividad: activity.idTipoActividad,
+          fechaRealizacion: activity.fechaRealizacion,
           dayName: day.dayName,
           dayShort: day.dayShort,
+          nombreTipoActividad: activity.nombreTipoActividad,
+          codigoTipoActividad: activity.codigoTipoActividad,
+          descripcionOtro: activity.descripcionOtro,
+          observaciones: activity.observaciones,
+          informarObra: activity.informarObra,
+          iconName: ACTIVITY_TYPE_ICONS[activity.codigoTipoActividad] ?? 'list.bullet',
           title: activity.codigoTipoActividad === 'OTRO'
             ? activity.descripcionOtro?.trim() || activity.nombreTipoActividad
             : activity.nombreTipoActividad,
@@ -64,6 +77,11 @@ export default function HomeScreen() {
 
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [activitiesLoadError, setActivitiesLoadError] = useState<string | null>(null);
+  const [activityUpdateNotice, setActivityUpdateNotice] = useState<{
+    title: string;
+    message: string;
+    variant: StatusToastVariant;
+  } | null>(null);
 
   const [goals] = useState<GoalItem[]>([
     { id: 'goal-1', title: 'Estudios Bíblicos completados', iconName: 'book.circle', currentValue: 1, totalValue: 5 },
@@ -71,11 +89,49 @@ export default function HomeScreen() {
     { id: 'goal-3', title: 'Visitas a amigos de esperanza', iconName: 'person.2.fill', currentValue: 3, totalValue: 5 },
   ]);
 
-  const handleToggleActivity = (id: string) => {
-    setActivities((prev) => prev.map((act) => act.id === id ? { ...act, isCompleted: !act.isCompleted } : act));
+  const handleCompleteActivity = async (id: string, update: ActivityTaskUpdate) => {
+    const activity = activities.find((item) => item.id === id);
+    if (!activity) {
+      throw new Error('No se encontró la actividad que se desea completar.');
+    }
+
+    const activityId = Number(activity.id);
+    const normalizedPreviousObservations = activity.observaciones?.trim() || null;
+    const detailsChanged =
+      normalizedPreviousObservations !== update.observaciones ||
+      activity.informarObra !== update.informarObra;
+
+    setActivityUpdateNotice(null);
+    try {
+      if (detailsChanged) {
+        await ActividadesService.update(activityId, {
+          idTipoActividad: activity.idTipoActividad,
+          descripcionOtro: activity.descripcionOtro,
+          fechaRealizacion: activity.fechaRealizacion,
+          informarObra: update.informarObra,
+          observaciones: update.observaciones,
+        });
+      }
+
+      await ActividadesService.markAsDone(activityId);
+      setActivities((currentActivities) => currentActivities.map((item) =>
+        item.id === id
+          ? { ...item, ...update, isCompleted: true }
+          : item,
+      ));
+      setActivityUpdateNotice({
+        title: 'Tarea completada',
+        message: 'La actividad se completó correctamente.',
+        variant: 'success',
+      });
+    } catch (error) {
+      console.error('[HomeScreen] Error al completar actividad:', error);
+      throw error;
+    }
   };
 
   const dismissActivitiesLoadError = useCallback(() => setActivitiesLoadError(null), []);
+  const dismissActivityUpdateNotice = useCallback(() => setActivityUpdateNotice(null), []);
 
   useFocusEffect(
     useCallback(() => {
@@ -140,7 +196,7 @@ export default function HomeScreen() {
       <TorchBottomSheet 
         activities={activities}
         goals={goals}
-        onToggleActivity={handleToggleActivity}
+        onCompleteActivity={handleCompleteActivity}
       />
 
       {errorMessage && (
@@ -170,6 +226,16 @@ export default function HomeScreen() {
           variant="error"
           top={210}
           onDismiss={dismissActivitiesLoadError}
+        />
+      )}
+
+      {activityUpdateNotice && (
+        <StatusToast
+          title={activityUpdateNotice.title}
+          message={activityUpdateNotice.message}
+          variant={activityUpdateNotice.variant}
+          top={80}
+          onDismiss={dismissActivityUpdateNotice}
         />
       )}
 

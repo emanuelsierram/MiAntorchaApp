@@ -11,6 +11,7 @@ interface FormInputFieldProps {
   onChangeText: (text: string) => void;
   keyboardType?: KeyboardTypeOptions;
   editable?: boolean;
+  multiline?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -22,6 +23,7 @@ export function FormInputField({
   onChangeText,
   keyboardType = 'default',
   editable = true,
+  multiline = false,
   style,
 }: FormInputFieldProps) {
   const colorScheme = useColorScheme();
@@ -44,13 +46,18 @@ export function FormInputField({
 
       {/* Input de texto */}
       <TextInput
-        style={[styles.input, { backgroundColor: inputBg, borderColor: inputBorder, color: inputTextColor }]}
+        style={[
+          styles.input,
+          multiline && styles.multilineInput,
+          { backgroundColor: inputBg, borderColor: inputBorder, color: inputTextColor },
+        ]}
         placeholder={placeholder}
         placeholderTextColor={placeholderTextColor}
         value={value}
         onChangeText={onChangeText}
         keyboardType={keyboardType}
         editable={editable}
+        multiline={multiline}
         autoCapitalize="none"
       />
     </View>
@@ -80,5 +87,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 16,
     fontSize: 14,
-  }
+  },
+  multilineInput: {
+    height: 104,
+    paddingVertical: 12,
+    textAlignVertical: 'top',
+  },
 });

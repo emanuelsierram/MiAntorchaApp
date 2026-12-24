@@ -1,5 +1,6 @@
 import { SectionHeader } from '@/components/molecules/section-header';
-import { ActivityItem, WeeklyActivitiesList } from '@/components/organisms/actividades/weekly-activities-list';
+import { WeeklyActivitiesList } from '@/components/organisms/actividades/weekly-activities-list';
+import type { ActivityItem, ActivityTaskUpdate } from '@/components/organisms/actividades/weekly-activities-list';
 import { GoalItem, GoalsList } from '@/components/organisms/antorcha/goals-list';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
@@ -9,10 +10,10 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 interface TorchBottomSheetProps {
   activities: ActivityItem[];
   goals: GoalItem[];
-  onToggleActivity: (id: string) => void;
+  onCompleteActivity: (id: string, update: ActivityTaskUpdate) => Promise<void>;
 }
 
-export function TorchBottomSheet({ activities, goals, onToggleActivity }: TorchBottomSheetProps) {
+export function TorchBottomSheet({ activities, goals, onCompleteActivity }: TorchBottomSheetProps) {
   const bottomSheetRef = useRef<BottomSheet>(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -63,7 +64,7 @@ export function TorchBottomSheet({ activities, goals, onToggleActivity }: TorchB
       >
         <SectionHeader title="Actividades de la semana" iconName="calendar" />
         <View style={styles.sectionContent}>
-          <WeeklyActivitiesList activities={activities} onToggleActivity={onToggleActivity} />
+          <WeeklyActivitiesList activities={activities} onCompleteActivity={onCompleteActivity} />
         </View>
 
         <View style={[styles.separator, { backgroundColor: separatorBg }]} />

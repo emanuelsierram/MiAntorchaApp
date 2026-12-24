@@ -148,7 +148,70 @@ function parseActivity(value: unknown): ActivityHistoryItem {
   };
 }
 
+function getActivityIdSegment(activityId: number) {
+  if (!Number.isSafeInteger(activityId) || activityId < 1) {
+    throw new Error('El identificador de actividad no es válido.');
+  }
+
+  return encodeURIComponent(String(activityId));
+}
+
+async function putActivityResource(
+  resourcePath: string,
+  payload: unknown,
+  operationLabel: string,
+  fallbackMessage: string,
+): Promise<void> {
+  const url = `${ACTIVITIES_API_URL}/${resourcePath}`;
+  const requestStartedAt = Date.now();
+  console.info(`[ActividadesService] ${operationLabel}:`, url);
+  const headers = await getRequiredAuthHeaders();
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    console.error(`[ActividadesService] Error de red al ${operationLabel.toLowerCase()}:`, error);
+    throw error;
+  }
+
+  console.info(`[ActividadesService] Respuesta al ${operationLabel.toLowerCase()}:`, {
+    status: response.status,
+    statusText: response.statusText,
+    durationMs: Date.now() - requestStartedAt,
+  });
+
+  if (!response.ok) {
+    const message = (await response.text()).trim();
+    console.error('[ActividadesService] La API respondió con error:', response.status);
+    throw new Error(message || fallbackMessage);
+  }
+}
+
 export const ActividadesService = {
+  update: async (activityId: number, activity: CreateActivityRequest): Promise<void> => {
+    const idSegment = getActivityIdSegment(activityId);
+    await putActivityResource(
+      idSegment,
+      activity,
+      'Actualizando datos de actividad',
+      'No se pudieron actualizar los datos de la actividad.',
+    );
+  },
+
+  markAsDone: async (activityId: number): Promise<void> => {
+    const idSegment = getActivityIdSegment(activityId);
+    await putActivityResource(
+      `${idSegment}/estado`,
+      { estado: 'HECHO' },
+      'Marcando actividad como completada',
+      'No se pudo completar la actividad.',
+    );
+  },
+
   getMine: async (signal?: AbortSignal): Promise<ActivityHistoryItem[]> => {
     const requestStartedAt = Date.now();
     console.info('[ActividadesService] Consultando actividades propias:', ACTIVITIES_API_URL);
