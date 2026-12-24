@@ -26,8 +26,8 @@ export function SectionHeader({
 
   return (
     <View style={styles.container}>
-      <View style={[styles.iconBox, { backgroundColor: tintColor }]}>
-        <IconSymbol name={iconName} size={20} color="#FFFFFF" />
+      <View style={styles.iconBox}>
+        <IconSymbol name={iconName} size={26} color={tintColor} />
       </View>
       
       <ThemedText type="subtitle" style={styles.title}>

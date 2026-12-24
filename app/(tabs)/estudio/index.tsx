@@ -1,9 +1,9 @@
 // app/(tabs)/estudio/index.tsx
 import { ActionCard } from '@/components/molecules/action-card';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@/components/molecules/estudio/empty-state';
 import { LoadingOverlay } from '@/components/molecules/loading-overlay';
-import { AddStudyForm, StudyFormData } from '@/components/organisms/add-study-form';
-import { StudyStudent, StudyStudentsCarousel } from '@/components/organisms/study-students-carousel';
+import { AddStudyForm, StudyFormData } from '@/components/organisms/estudio/add-study-form';
+import { StudyStudent, StudyStudentsCarousel } from '@/components/organisms/estudio/study-students-carousel';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import { Colors } from '@/src/constants/theme';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';

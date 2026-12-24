@@ -1,7 +1,7 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { SectionHeader } from '@/components/molecules/section-header';
-import { GoalItem, GoalsList } from '@/components/organisms/goals-list';
-import { ActivityItem, WeeklyActivitiesList } from '@/components/organisms/weekly-activities-list';
+import { GoalItem, GoalsList } from '@/components/organisms/antorcha/goals-list';
+import { ActivityItem, WeeklyActivitiesList } from '@/components/organisms/actividades/weekly-activities-list';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useMemo, useRef, useState } from 'react';

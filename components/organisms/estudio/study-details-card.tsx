@@ -1,5 +1,5 @@
 import { SectionHeader } from '@/components/molecules/section-header';
-import { StudyInfoRow } from '@/components/molecules/study-info-row';
+import { StudyInfoRow } from '@/components/molecules/estudio/study-info-row';
 import { STUDY_FREQUENCY_OPTIONS } from '@/src/constants/study';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { StudyStudentDetails } from '@/src/types/study';

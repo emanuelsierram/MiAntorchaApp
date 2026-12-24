@@ -1,4 +1,4 @@
-import { StudentInfoCard } from '@/components/molecules/student-info-card';
+import { StudentInfoCard } from '@/components/molecules/estudio/student-info-card';
 import React from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 

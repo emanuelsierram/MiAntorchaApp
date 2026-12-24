@@ -1,5 +1,5 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
-import { GoalProgressRow } from '@/components/molecules/goal-progress-row';
+import { GoalProgressRow } from '@/components/molecules/antorcha/goal-progress-row';
 import React from 'react';
 import { View } from 'react-native';
 

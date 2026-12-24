@@ -1,5 +1,5 @@
 import { SectionHeader } from '@/components/molecules/section-header';
-import { StudyLessonRow } from '@/components/molecules/study-lesson-row';
+import { StudyLessonRow } from '@/components/molecules/estudio/study-lesson-row';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { StudyLessonResponse } from '@/src/types/study';

@@ -1,6 +1,6 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { ThemedText } from '@/components/atoms/themed-text';
-import { ActivityCard } from '@/components/molecules/activity-card';
+import { ActivityCard } from '@/components/molecules/actividades/activity-card';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { StyleSheet, View } from 'react-native';
 

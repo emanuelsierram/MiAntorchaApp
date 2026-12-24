@@ -4,10 +4,10 @@ import { Image, StatusBar, StyleSheet, View } from 'react-native';
 
 import { TorchFlame } from '@/components/atoms/torch-flame';
 import { StatusToast } from '@/components/molecules/status-toast';
-import { GoalItem } from '@/components/organisms/goals-list';
+import { GoalItem } from '@/components/organisms/antorcha/goals-list';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
-import { ActivityItem } from '@/components/organisms/weekly-activities-list';
-import { TorchBottomSheet } from '@/components/templates/torch-bottom-sheet';
+import { ActivityItem } from '@/components/organisms/actividades/weekly-activities-list';
+import { TorchBottomSheet } from '@/components/templates/antorcha/torch-bottom-sheet';
 import { ThemedView } from '@/components/themed-view';
 
 import { useTorch } from '@/src/hooks/use-torch';

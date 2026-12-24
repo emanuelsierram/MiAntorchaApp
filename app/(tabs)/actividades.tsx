@@ -1,6 +1,6 @@
-import { Banner } from '@/components/molecules/banner';
-import { ActivityHistoryPreview } from '@/components/organisms/activity-history-preview';
-import { AddActivityForm } from '@/components/organisms/add-activity-form';
+import { Banner } from '@/components/molecules/actividades/banner';
+import { ActivityHistoryPreview } from '@/components/organisms/actividades/activity-history-preview';
+import { AddActivityForm } from '@/components/organisms/actividades/add-activity-form';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import { ThemedView } from '@/components/themed-view';
 import { ActivityHistoryItem } from '@/src/constants/activities';

@@ -1,5 +1,5 @@
 import { PrimaryButton } from '@/components/atoms/primary-button';
-import { ActivityTypeSearch } from '@/components/molecules/activity-type-search';
+import { ActivityTypeSearch } from '@/components/molecules/actividades/activity-type-search';
 import { FormInputField } from '@/components/molecules/form-input-field';
 import { SectionHeader } from '@/components/molecules/section-header';
 import { ACTIVITY_TYPES, ActivitySelection, ActivityType } from '@/src/constants/activities';
