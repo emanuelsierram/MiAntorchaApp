@@ -3,6 +3,7 @@ import { SessionService } from '@/src/services/session.service';
 
 const API_URL = 'https://portex-2scu.onrender.com/api/actividades/tipos';
 const ACTIVITIES_API_URL = 'https://portex-2scu.onrender.com/api/actividades';
+let myActivitiesCache: ActivityHistoryItem[] | null = null;
 
 export interface CreateActivityRequest {
   idTipoActividad: number;
@@ -189,9 +190,14 @@ async function putActivityResource(
     console.error('[ActividadesService] La API respondió con error:', response.status);
     throw new Error(message || fallbackMessage);
   }
+
+  myActivitiesCache = null;
 }
 
 export const ActividadesService = {
+  getCachedMine: (): ActivityHistoryItem[] | null =>
+    myActivitiesCache ? [...myActivitiesCache] : null,
+
   update: async (activityId: number, activity: CreateActivityRequest): Promise<void> => {
     const idSegment = getActivityIdSegment(activityId);
     await putActivityResource(
@@ -247,6 +253,7 @@ export const ActividadesService = {
     }
 
     const activities = payload.map(parseActivity);
+    myActivitiesCache = activities;
     console.info('[ActividadesService] Actividades propias cargadas:', activities.length);
     return activities;
   },
@@ -320,6 +327,7 @@ export const ActividadesService = {
 
     const payload: unknown = await response.json();
     const activityId = parseCreatedActivityId(payload);
+    myActivitiesCache = null;
     console.info('[ActividadesService] Actividad registrada:', activityId);
     return activityId;
   },

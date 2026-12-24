@@ -66,6 +66,7 @@ export function ActivityHistoryPreview({
               flat
               onPress={onActivityPress ? () => onActivityPress(activity) : undefined}
               disabled={!onActivityPress}
+              showArrow={false}
             />
           ))}
         </View>
