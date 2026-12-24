@@ -29,7 +29,10 @@ export function ActivityHistoryPreview({
   const iconBackgroundColor = isDark ? '#1E3A8A' : '#E5EFFF';
   const previewActivities = activities
     .filter((activity) => activity.estado === 'HECHO')
-    .sort((first, second) => second.fechaRealizacion.localeCompare(first.fechaRealizacion))
+    .sort((first, second) =>
+      second.fechaRealizacion.localeCompare(first.fechaRealizacion) ||
+      second.id - first.id,
+    )
     .slice(0, 5);
 
   return (

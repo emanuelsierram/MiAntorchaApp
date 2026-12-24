@@ -4,6 +4,13 @@ import { SessionService } from '@/src/services/session.service';
 const API_URL = 'https://portex-2scu.onrender.com/api/actividades/tipos';
 const ACTIVITIES_API_URL = 'https://portex-2scu.onrender.com/api/actividades';
 let myActivitiesCache: ActivityHistoryItem[] | null = null;
+let myActivitiesCacheRevision = 0;
+let latestMyActivitiesRequestId = 0;
+
+function invalidateMyActivitiesCache() {
+  myActivitiesCache = null;
+  myActivitiesCacheRevision += 1;
+}
 
 export interface CreateActivityRequest {
   idTipoActividad: number;
@@ -191,7 +198,7 @@ async function putActivityResource(
     throw new Error(message || fallbackMessage);
   }
 
-  myActivitiesCache = null;
+  invalidateMyActivitiesCache();
 }
 
 export const ActividadesService = {
@@ -219,6 +226,8 @@ export const ActividadesService = {
   },
 
   getMine: async (signal?: AbortSignal): Promise<ActivityHistoryItem[]> => {
+    const cacheRevision = myActivitiesCacheRevision;
+    const requestId = ++latestMyActivitiesRequestId;
     const requestStartedAt = Date.now();
     console.info('[ActividadesService] Consultando actividades propias');
     const headers = await getRequiredAuthHeaders();
@@ -253,7 +262,12 @@ export const ActividadesService = {
     }
 
     const activities = payload.map(parseActivity);
-    myActivitiesCache = activities;
+    if (
+      cacheRevision === myActivitiesCacheRevision &&
+      requestId === latestMyActivitiesRequestId
+    ) {
+      myActivitiesCache = activities;
+    }
     console.info('[ActividadesService] Actividades propias cargadas:', activities.length);
     return activities;
   },
@@ -327,7 +341,7 @@ export const ActividadesService = {
 
     const payload: unknown = await response.json();
     const activityId = parseCreatedActivityId(payload);
-    myActivitiesCache = null;
+    invalidateMyActivitiesCache();
     console.info('[ActividadesService] Actividad registrada:', activityId);
     return activityId;
   },
