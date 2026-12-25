@@ -93,6 +93,17 @@ export default function ActivityHistoryScreen() {
     }
   }, []);
 
+  const handleActivityUpdated = useCallback((updatedActivity: ActivityHistoryItem) => {
+    setActivities((current) =>
+      current.map((activity) => activity.id === updatedActivity.id ? updatedActivity : activity),
+    );
+    setNotification({
+      title: 'Actividad actualizada',
+      message: 'Los cambios se guardaron correctamente.',
+      variant: 'success',
+    });
+  }, []);
+
   const confirmDelete = useCallback((activity: ActivityHistoryItem) => {
     Alert.alert(
       'Eliminar actividad',
@@ -136,6 +147,7 @@ export default function ActivityHistoryScreen() {
       onDateRangeChange={setDateRange}
       onWeekdaysChange={setWeekdays}
       onDelete={confirmDelete}
+      onActivityUpdated={handleActivityUpdated}
       onBack={() => router.back()}
       onDismissNotification={() => setNotification(null)}
     />

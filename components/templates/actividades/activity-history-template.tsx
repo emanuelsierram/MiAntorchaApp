@@ -31,6 +31,7 @@ interface ActivityHistoryTemplateProps {
   onDateRangeChange: (value: ActivityDateRange) => void;
   onWeekdaysChange: (value: number[]) => void;
   onDelete: (activity: ActivityHistoryItem) => void;
+  onActivityUpdated: (activity: ActivityHistoryItem) => void;
   onBack: () => void;
   onDismissNotification: () => void;
 }
@@ -58,6 +59,7 @@ export function ActivityHistoryTemplate({
   onDateRangeChange,
   onWeekdaysChange,
   onDelete,
+  onActivityUpdated,
   onBack,
   onDismissNotification,
 }: ActivityHistoryTemplateProps) {
@@ -166,6 +168,10 @@ export function ActivityHistoryTemplate({
         <ActivityDetailModal
           activity={selectedActivity}
           onClose={() => setSelectedActivity(null)}
+          onSaved={(updatedActivity) => {
+            onActivityUpdated(updatedActivity);
+            setSelectedActivity(null);
+          }}
         />
       )}
 
