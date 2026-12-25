@@ -1,4 +1,5 @@
 import { SectionHeader } from '@/components/molecules/section-header';
+import { EmptyState } from '@/components/molecules/estudio/empty-state';
 import { WeeklyActivitiesList } from '@/components/organisms/actividades/weekly-activities-list';
 import type { ActivityItem, ActivityTaskUpdate } from '@/components/organisms/actividades/weekly-activities-list';
 import { GoalItem, GoalsList } from '@/components/organisms/antorcha/goals-list';
@@ -20,6 +21,7 @@ export function TorchBottomSheet({ activities, goals, onCompleteActivity }: Torc
 
   const sheetBg = isDark ? '#1E293B' : '#FFFFFF';
   const separatorBg = isDark ? '#334155' : '#F3F4F6';
+  const hasPendingActivities = activities.some((activity) => !activity.isCompleted);
   
   // Guardamos en qué posición está el canguro.
   const [currentSheetIndex, setCurrentSheetIndex] = useState(1);
@@ -64,7 +66,16 @@ export function TorchBottomSheet({ activities, goals, onCompleteActivity }: Torc
       >
         <SectionHeader title="Actividades de la semana" iconName="calendar" />
         <View style={styles.sectionContent}>
-          <WeeklyActivitiesList activities={activities} onCompleteActivity={onCompleteActivity} />
+          {hasPendingActivities ? (
+            <WeeklyActivitiesList activities={activities} onCompleteActivity={onCompleteActivity} />
+          ) : (
+            <EmptyState
+              title="Sin actividades programadas"
+              subtitle="No tienes actividades programadas para esta semana."
+              iconName="calendar"
+              compact
+            />
+          )}
         </View>
 
         <View style={[styles.separator, { backgroundColor: separatorBg }]} />

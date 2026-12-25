@@ -10,12 +10,14 @@ interface EmptyStateProps {
   title?: string;
   subtitle?: string;
   iconName?: React.ComponentProps<typeof IconSymbol>['name'];
+  compact?: boolean;
 }
 
 export function EmptyState({
   title = 'Aún no tienes estudios bíblicos',
   subtitle = 'Registra tu primer alumno y comienza en la obra del Señor',
-  iconName = 'book.fill'
+  iconName = 'book.fill',
+  compact = false,
 }: EmptyStateProps) {
   const tintColor = useThemeColor({}, 'tint');
   const colorScheme = useColorScheme();
@@ -28,13 +30,19 @@ export function EmptyState({
   const subtitleColor = isDark ? '#94A3B8' : '#64748B';
 
   return (
-    <View style={[styles.cardContainer, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+    <View
+      style={[
+        styles.cardContainer,
+        compact && styles.compactCard,
+        { backgroundColor: cardBg, borderColor: cardBorder },
+      ]}
+    >
       <CircularIcon
         name={iconName}
         size={28}
         iconColor={tintColor}
         backgroundColor={iconBg}
-        style={styles.icon}
+        style={[styles.icon, compact && styles.compactIcon]}
       />
       <ThemedText style={[styles.titleText, { color: titleColor }]}>{title}</ThemedText>
       <ThemedText style={[styles.subtitleText, { color: subtitleColor }]}>{subtitle}</ThemedText>
@@ -52,11 +60,21 @@ const styles = StyleSheet.create({
     marginVertical: 16,
     borderWidth: 1,
   },
+  compactCard: {
+    paddingVertical: 8,
+    marginVertical: 8,
+  },
   icon: {
     width: 56,
     height: 56,
     borderRadius: 28,
     marginBottom: 16,
+  },
+  compactIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    marginBottom: 8,
   },
   titleText: {
     fontSize: 16,
