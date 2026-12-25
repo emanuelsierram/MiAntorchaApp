@@ -27,6 +27,7 @@ const MAPPING = {
   'info.circle': 'info-outline',
   'chevron.up': 'keyboard-arrow-up',
   'chevron.down': 'keyboard-arrow-down',
+  'clock.fill': 'access-time',
 
   // NUEVOS ÍCONOS PARA EL MENÚ INFERIOR (TABS)
   'book.fill': 'menu-book',

@@ -6,19 +6,21 @@ import { ActivityHistoryPreview } from '@/components/organisms/actividades/activ
 import { AddActivityForm } from '@/components/organisms/actividades/add-activity-form';
 import type { ActivityFormData } from '@/components/organisms/actividades/add-activity-form';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
-import { ThemedView } from '@/components/themed-view';
+import { Colors } from '@/src/constants/theme';
 import type { ActivityHistoryItem } from '@/src/constants/activities';
-import { useThemeColor } from '@/src/hooks/use-theme-color';
+import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { ActividadesService } from '@/src/services/actividades.service';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { ComponentRef, useCallback, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 
 export default function ActivitiesScreen() {
   const router = useRouter();
   const scrollRef = useRef<ComponentRef<typeof ScrollView> | null>(null);
-  const tintColor = useThemeColor({}, 'tint');
+  const colorScheme = useColorScheme() ?? 'light';
+  const tintColor = Colors[colorScheme].tint;
+  const isDark = colorScheme === 'dark';
+  const screenBg = isDark ? '#0F172A' : '#F8FAFC';
   const [activities, setActivities] = useState<ActivityHistoryItem[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [isAddingActivity, setIsAddingActivity] = useState(false);
@@ -113,27 +115,26 @@ export default function ActivitiesScreen() {
   };
 
   return (
-    <ThemedView style={styles.container}>
-      <StatusBar style="light" />
-      <View style={[styles.header, { backgroundColor: tintColor }]}>
-        <View onLayout={(event) => setTopNavBarHeight(event.nativeEvent.layout.height)}>
-          <TopNavBar
-            title="Actividades"
-            showLeftIcon
-            showMenuIcon={true}
-            onLeftIconPress={() => router.back()}
-          />
-        </View>
+    <View style={[styles.container, { backgroundColor: screenBg }]}>
+      <StatusBar barStyle="light-content" />
+      <View
+        onLayout={(event) => setTopNavBarHeight(event.nativeEvent.layout.height)}
+        style={[styles.headerContainer, { backgroundColor: tintColor }]}
+      >
+        <TopNavBar title="Actividades" />
       </View>
       <ScrollView
         ref={scrollRef}
-        style={styles.scrollView}
+        style={[styles.bodyScroll, { backgroundColor: screenBg }]}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
         <Banner onAddActivity={() => scrollRef.current?.scrollToEnd({ animated: true })} />
         <AddActivityForm onSubmit={handleAddActivity} />
-        <ActivityHistoryPreview activities={activities} />
+        <ActivityHistoryPreview
+          activities={activities}
+          onViewAll={() => router.push('/activity-history')}
+        />
       </ScrollView>
       {notification && topNavBarHeight > 0 && (
         <StatusToast
@@ -148,7 +149,7 @@ export default function ActivitiesScreen() {
         visible={isAddingActivity || isLoadingHistory}
         accessibilityLabel={isAddingActivity ? 'Registrando actividad' : 'Cargando historial'}
       />
-    </ThemedView>
+    </View>
   );
 }
 
@@ -156,15 +157,18 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  header: {
-    zIndex: 1,
+  headerContainer: {
+    paddingBottom: 24,
   },
-  scrollView: {
+  bodyScroll: {
     flex: 1,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    marginTop: -24,
   },
   content: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 20,
     paddingTop: 16,
-    paddingBottom: 28,
+    paddingBottom: 40,
   },
 });

@@ -1,9 +1,12 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { ActionCard } from '@/components/molecules/action-card';
-import { ACTIVITY_TYPE_ICONS, ActivityHistoryItem } from '@/src/constants/activities';
+import { ActivityDetailModal } from '@/components/organisms/actividades/activity-detail-modal';
+import { ACTIVITY_TYPE_ICONS } from '@/src/constants/activities';
+import type { ActivityHistoryItem } from '@/src/constants/activities';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
 
 interface ActivityHistoryPreviewProps {
   activities: ActivityHistoryItem[];
@@ -21,6 +24,7 @@ export function ActivityHistoryPreview({
   onActivityPress,
   onViewAll,
 }: ActivityHistoryPreviewProps) {
+  const [selectedActivity, setSelectedActivity] = useState<ActivityHistoryItem | null>(null);
   const isDark = useColorScheme() === 'dark';
   const tintColor = useThemeColor({}, 'tint');
   const cardColor = isDark ? '#1E293B' : '#FFFFFF';
@@ -29,10 +33,7 @@ export function ActivityHistoryPreview({
   const iconBackgroundColor = isDark ? '#1E3A8A' : '#E5EFFF';
   const previewActivities = activities
     .filter((activity) => activity.estado === 'HECHO')
-    .sort((first, second) =>
-      second.fechaRealizacion.localeCompare(first.fechaRealizacion) ||
-      second.id - first.id,
-    )
+    .sort((first, second) => second.fechaRealizacion.localeCompare(first.fechaRealizacion))
     .slice(0, 5);
 
   return (
@@ -67,9 +68,11 @@ export function ActivityHistoryPreview({
               iconColor={tintColor}
               iconBgColor={iconBackgroundColor}
               flat
-              onPress={onActivityPress ? () => onActivityPress(activity) : undefined}
-              disabled={!onActivityPress}
-              showArrow={false}
+              onPress={() => {
+                setSelectedActivity(activity);
+                onActivityPress?.(activity);
+              }}
+              showArrow={true}
             />
           ))}
         </View>
@@ -77,6 +80,12 @@ export function ActivityHistoryPreview({
         <Text style={[styles.emptyText, { color: isDark ? '#94A3B8' : '#64748B' }]}>
           Aún no tienes actividades realizadas.
         </Text>
+      )}
+      {selectedActivity && (
+        <ActivityDetailModal
+          activity={selectedActivity}
+          onClose={() => setSelectedActivity(null)}
+        />
       )}
     </View>
   );

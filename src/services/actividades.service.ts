@@ -225,6 +225,34 @@ export const ActividadesService = {
     );
   },
 
+  remove: async (activityId: number): Promise<void> => {
+    const url = `${ACTIVITIES_API_URL}/${getActivityIdSegment(activityId)}`;
+    const requestStartedAt = Date.now();
+    console.info('[ActividadesService] Eliminando actividad:', url);
+    const headers = await getRequiredAuthHeaders();
+    let response: Response;
+    try {
+      response = await fetch(url, { method: 'DELETE', headers });
+    } catch (error) {
+      console.error('[ActividadesService] Error de red al eliminar actividad:', error);
+      throw error;
+    }
+
+    console.info('[ActividadesService] Respuesta al eliminar actividad:', {
+      status: response.status,
+      statusText: response.statusText,
+      durationMs: Date.now() - requestStartedAt,
+    });
+
+    if (!response.ok) {
+      const message = (await response.text()).trim();
+      console.error('[ActividadesService] La API respondió con error al eliminar actividad:', response.status);
+      throw new Error(message || 'No se pudo eliminar la actividad.');
+    }
+
+    invalidateMyActivitiesCache();
+  },
+
   getMine: async (signal?: AbortSignal): Promise<ActivityHistoryItem[]> => {
     const cacheRevision = myActivitiesCacheRevision;
     const requestId = ++latestMyActivitiesRequestId;

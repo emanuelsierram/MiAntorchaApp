@@ -22,6 +22,12 @@ export interface ActivityHistoryItem {
   observaciones: string | null;
 }
 
+export const ACTIVITY_STATUS_LABELS: Record<string, string> = {
+  HECHO: 'Realizado',
+  POR_HACER: 'Pendiente',
+  EN_PROCESO: 'En Proceso',
+};
+
 export const ACTIVITY_TYPE_ICONS: Record<string, IconSymbolName> = {
   PREDICACION_CALLE: 'book.fill',
   PREDICACION_GRUPO_PEQUENO: 'person.2.fill',

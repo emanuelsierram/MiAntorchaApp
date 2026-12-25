@@ -4,6 +4,7 @@ import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 // 1. Definimos la interfaz (Contratos claros, similar a Java/Angular)
 interface ActionCardProps {
@@ -21,6 +22,7 @@ interface ActionCardProps {
     titleColor?: string;
     iconBgColor?: string;
     drawerText?: boolean;
+    style?: StyleProp<ViewStyle>;
 }
 
 export function ActionCard({
@@ -37,7 +39,8 @@ export function ActionCard({
     rightElement,
     titleColor,
     iconBgColor,
-    drawerText = false
+    drawerText = false,
+    style,
 }: ActionCardProps) {
     
     const tintColor = useThemeColor({}, 'tint');
@@ -59,7 +62,8 @@ export function ActionCard({
             style={[
                 styles.cardContainer, 
                 { backgroundColor: cardBg, borderColor: cardBorder },
-                flat && styles.flatCardContainer
+                flat && styles.flatCardContainer,
+                style,
             ]}
             onPress={onPress}
             disabled={disabled || !onPress}
