@@ -81,6 +81,11 @@ function extractStudyId(payload: unknown): string | null {
   }
 
   const record = payload as Record<string, unknown>;
+  if ('valor' in record) {
+    const id = extractStudyId(record.valor);
+    if (id) return id;
+  }
+
   if ('id' in record) {
     const id = extractStudyId(record.id);
     if (id) return id;
