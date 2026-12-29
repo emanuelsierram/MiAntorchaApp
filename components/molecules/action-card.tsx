@@ -78,14 +78,14 @@ export function ActionCard({
                 ]}>
                     <IconSymbol
                         name={leftIconName}
-                        size={flat ? 24 : 28}
+                        size={flat ? 24 : 26}
                         color={resolvedIconColor}
                     />
                 </View>
             ) : (
                 <CircularIcon
                     name={leftIconName}
-                    size={30}
+                    size={26}
                     iconColor={resolvedIconColor}
                     backgroundColor={resolvedIconBgColor} // Azul característico o personalizado
                     style={styles.leftIconOverrides}
