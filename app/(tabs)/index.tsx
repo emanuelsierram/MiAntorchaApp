@@ -163,16 +163,28 @@ export default function HomeScreen() {
       {/* 2. CAPA 2 (Medio): COMPOSICIÓN DE LA ANTORCHA (Mango + Fuego) */}
       {/* pointerEvents="none" evita que la imagen bloquee los toques a la pantalla */}
       <View style={styles.torchWrapper} pointerEvents="none">
-        <Image 
-          source={require('@/assets/images/torch-handle.webp')} 
+        <Image
+          source={require('@/assets/images/torch-handle.webp')}
           style={styles.torchHandle}
-          resizeMode="contain" 
+          resizeMode="contain"
         />
-        
-        <TorchFlame
-          level={torch?.nivel ?? 0}
-          progress={torch?.porcentajeProgreso ?? 0}
-        />
+
+        {torch === null ? (
+          <View style={styles.torchLoadingContainer}>
+            <LottieView
+              source={require('@/assets/animations/loading.json')}
+              autoPlay
+              loop
+              resizeMode="contain"
+              style={styles.torchLoadingAnimation}
+            />
+          </View>
+        ) : (
+            <TorchFlame
+              level={torch.nivel}
+              progress={torch.porcentajeProgreso ?? 0}
+            />
+        )}
       </View>
       
       {/* 3. CAPA 3 (Arriba): INTERFAZ DE USUARIO */}
@@ -248,5 +260,18 @@ const styles = StyleSheet.create({
     height: 420,   
     top: -70, 
     marginLeft: 10     
+  },
+  torchLoadingContainer: {
+    position: 'absolute',
+    top: 0,
+    width: 330,
+    height: 420,
+    alignItems: 'center',
+    justifyContent: 'center',
+    transform: [{ translateY: -300 }],
+  },
+  torchLoadingAnimation: {
+    width: 140,
+    height: 140,
   },
 });

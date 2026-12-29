@@ -11,6 +11,7 @@ const TORCH_UPDATED_EVENT = 'TORCH_PROGRESS_UPDATED';
 
 interface TorchSocketCallbacks {
   onConnected: () => void;
+  onConnectionLost: (error: Error) => void;
   onUpdate: (torch: TorchState) => void;
   onError: (error: Error) => void;
 }
@@ -166,10 +167,14 @@ function createSocketClient(token: string, callbacks: TorchSocketCallbacks): Cli
       );
     },
     onWebSocketClose: () => {
-      callbacks.onError(new Error('Se perdió la conexión en tiempo real de la antorcha. Reintentando...'));
+      callbacks.onConnectionLost(
+        new Error('Se perdió la conexión en tiempo real de la antorcha. Reintentando...'),
+      );
     },
     onWebSocketError: () => {
-      callbacks.onError(new Error('No se pudo conectar al servicio en tiempo real de la antorcha.'));
+      callbacks.onConnectionLost(
+        new Error('No se pudo conectar al servicio en tiempo real de la antorcha.'),
+      );
     },
   });
 

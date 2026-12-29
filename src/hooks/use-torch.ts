@@ -51,6 +51,13 @@ export function useTorch() {
       setErrorMessage(message);
     };
 
+    const reportConnectionLost = (error: Error) => {
+      if (!isMounted || !hasSession) return;
+      if (__DEV__) {
+        console.info('[TorchService] Conexión de antorcha interrumpida:', error.message);
+      }
+    };
+
     const updateTorch = (nextTorch: TorchState, notifyLevelUp = false) => {
       if (!isMounted || !hasSession) {
         if (__DEV__) {
@@ -108,8 +115,12 @@ export function useTorch() {
       activeToken = token;
       client = TorchService.createSocketClient(token, {
         onConnected: () => {
-          if (isMounted && hasSession) void loadTorch();
+          if (isMounted && hasSession) {
+            setErrorMessage(null);
+            void loadTorch();
+          }
         },
+        onConnectionLost: reportConnectionLost,
         onUpdate: (nextTorch) => updateTorch(nextTorch, true),
         onError: reportError,
       });
