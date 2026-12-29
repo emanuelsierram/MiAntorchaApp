@@ -1,6 +1,6 @@
 import LottieView from 'lottie-react-native';
 import { useCallback, useState } from 'react';
-import { Image, StatusBar, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StatusBar, StyleSheet, View } from 'react-native';
 
 import { TorchFlame } from '@/components/atoms/torch-flame';
 import { StatusToast } from '@/components/molecules/status-toast';
@@ -9,6 +9,7 @@ import type {
   ActivityTaskUpdate,
 } from '@/components/organisms/actividades/weekly-activities-list';
 import { GoalItem } from '@/components/organisms/antorcha/goals-list';
+import { TorchDetailsOverlay } from '@/components/organisms/antorcha/torch-details-overlay';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import { TorchBottomSheet } from '@/components/templates/antorcha/torch-bottom-sheet';
 import { ThemedView } from '@/components/themed-view';
@@ -76,6 +77,7 @@ export default function HomeScreen() {
 
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [activitiesLoadError, setActivitiesLoadError] = useState<string | null>(null);
+  const [isTorchDetailsVisible, setTorchDetailsVisible] = useState(false);
 
   const [goals] = useState<GoalItem[]>([
     { id: 'goal-1', title: 'Estudios Bíblicos completados', iconName: 'book.circle', currentValue: 1, totalValue: 5 },
@@ -161,7 +163,6 @@ export default function HomeScreen() {
       </View>
 
       {/* 2. CAPA 2 (Medio): COMPOSICIÓN DE LA ANTORCHA (Mango + Fuego) */}
-      {/* pointerEvents="none" evita que la imagen bloquee los toques a la pantalla */}
       <View style={styles.torchWrapper} pointerEvents="none">
         <Image
           source={require('@/assets/images/torch-handle.webp')}
@@ -170,7 +171,7 @@ export default function HomeScreen() {
         />
 
         {torch === null ? (
-          <View style={styles.torchLoadingContainer}>
+          <View style={styles.torchLoadingContainer} pointerEvents="none">
             <LottieView
               source={require('@/assets/animations/loading.json')}
               autoPlay
@@ -180,19 +181,27 @@ export default function HomeScreen() {
             />
           </View>
         ) : (
-            <TorchFlame
-              level={torch.nivel}
-              progress={torch.porcentajeProgreso ?? 0}
-            />
+          <TorchFlame
+            level={torch.nivel}
+            progress={torch.porcentajeProgreso ?? 0}
+          />
         )}
       </View>
-      
-      {/* 3. CAPA 3 (Arriba): INTERFAZ DE USUARIO */}
-      <TopNavBar 
-        title=""
-      />
 
-      <TorchBottomSheet 
+      {torch !== null && (
+        <Pressable
+          style={[styles.torchWrapper, styles.torchTapTarget]}
+          hitSlop={torch.nivel > 0 ? { top: 300, left: 0, right: 0, bottom: 0 } : undefined}
+          accessibilityRole="button"
+          accessibilityLabel="Mostrar información de la antorcha"
+          onPress={() => setTorchDetailsVisible(true)}
+        />
+      )}
+
+      {/* 3. CAPA 3 (Arriba): INTERFAZ DE USUARIO */}
+      <TopNavBar title="" />
+
+      <TorchBottomSheet
         activities={activities}
         goals={goals}
         onCompleteActivity={handleCompleteActivity}
@@ -228,6 +237,12 @@ export default function HomeScreen() {
         />
       )}
 
+      {torch !== null && isTorchDetailsVisible && (
+        <TorchDetailsOverlay
+          torch={torch}
+          onClose={() => setTorchDetailsVisible(false)}
+        />
+      )}
     </ThemedView>
   );
 }
@@ -254,6 +269,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     bottom: '2%',
     alignItems: 'center', // Asegura que el fuego y el mango estén centrados entre sí
+  },
+  torchTapTarget: {
+    width: 340,
+    height: 420,
   },
   torchHandle: {
     width: 330,          // Tamaño ajustado para pantallas móviles reales

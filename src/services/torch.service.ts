@@ -1,6 +1,11 @@
 import { Client } from '@stomp/stompjs';
 
-import { isTorchLevel, type TorchState } from '@/src/types/torch';
+import {
+  isTorchLevel,
+  type TorchLevel,
+  type TorchLevelIcon,
+  type TorchState,
+} from '@/src/types/torch';
 import { SessionService } from './session.service';
 
 const API_BASE_URL = 'https://portex-2scu.onrender.com';
@@ -8,6 +13,26 @@ const API_URL = `${API_BASE_URL}/api/antorcha`;
 const WEBSOCKET_URL = `${API_BASE_URL.replace(/^http/, 'ws')}/ws`;
 const ANTORCHA_DESTINATION = '/user/queue/antorcha';
 const TORCH_UPDATED_EVENT = 'TORCH_PROGRESS_UPDATED';
+const MOCK_LEVEL_DESCRIPTIONS: Record<TorchLevel, string> = {
+  0: 'Antorcha en preparación',
+  1: 'Luz inicial',
+  2: 'Luz en crecimiento',
+  3: 'Servidor en formación',
+  4: 'Servidor comprometido',
+  5: 'Discípulo constante',
+  6: 'Servidor dedicado',
+  7: 'Evangelista en formación',
+  8: 'Evangelista comprometido',
+  9: 'Evangelista profesional',
+  10: 'Antorcha de excelencia',
+};
+const MOCK_LEVEL_ICON: TorchLevelIcon = 'flame.fill';
+const TORCH_LEVEL_ICONS: ReadonlySet<string> = new Set([
+  'flame.fill',
+  'star.fill',
+  'book.fill',
+  'person.fill.viewfinder',
+]);
 
 interface TorchSocketCallbacks {
   onConnected: () => void;
@@ -18,6 +43,10 @@ interface TorchSocketCallbacks {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isTorchLevelIcon(value: unknown): value is TorchLevelIcon {
+  return typeof value === 'string' && TORCH_LEVEL_ICONS.has(value);
 }
 
 function parseTorchState(payload: unknown): TorchState {
@@ -38,6 +67,20 @@ function parseTorchState(payload: unknown): TorchState {
     throw new Error('La respuesta de la antorcha no contiene un usuario válido.');
   }
 
+  const descripcionNivel = payload.descripcionNivel;
+  const iconoNivel = payload.iconoNivel;
+  if (
+    descripcionNivel !== undefined &&
+    descripcionNivel !== null &&
+    (typeof descripcionNivel !== 'string' || descripcionNivel.trim().length === 0)
+  ) {
+    throw new Error('La respuesta de la antorcha contiene una descripción de nivel inválida.');
+  }
+
+  if (iconoNivel !== undefined && iconoNivel !== null && !isTorchLevelIcon(iconoNivel)) {
+    throw new Error('La respuesta de la antorcha contiene un ícono de nivel inválido.');
+  }
+
   const metrics = ['totalPuntos', 'porcentajeProgreso', 'puntosSiguienteNivel'] as const;
   for (const metric of metrics) {
     const value = payload[metric];
@@ -55,6 +98,10 @@ function parseTorchState(payload: unknown): TorchState {
     id,
     nivel,
     idUsuario,
+    descripcionNivel: typeof descripcionNivel === 'string'
+      ? descripcionNivel.trim()
+      : MOCK_LEVEL_DESCRIPTIONS[nivel],
+    iconoNivel: isTorchLevelIcon(iconoNivel) ? iconoNivel : MOCK_LEVEL_ICON,
     ...(typeof payload.totalPuntos === 'number' ? { totalPuntos: payload.totalPuntos } : {}),
     ...(typeof payload.porcentajeProgreso === 'number'
       ? { porcentajeProgreso: payload.porcentajeProgreso }
