@@ -43,7 +43,6 @@ export function StudyStudentsCarousel({
           name={student.name}
           weeks={student.weeks}
           frequency={student.frequency}
-          isPending={student.studyId === null}
           onPress={student.studyId && onStudentPress ? () => onStudentPress(student) : undefined}
           onDelete={student.studyId && onDeleteStudent ? () => onDeleteStudent(student) : undefined}
           isDeleting={deletingStudentId === student.id}

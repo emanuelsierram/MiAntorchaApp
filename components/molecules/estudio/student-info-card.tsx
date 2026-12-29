@@ -13,7 +13,6 @@ interface StudentInfoCardProps {
   onPress?: () => void;
   onDelete?: (id: string) => void | Promise<void>;
   isDeleting?: boolean;
-  isPending?: boolean;
 }
 
 export function StudentInfoCard({
@@ -24,7 +23,6 @@ export function StudentInfoCard({
   onPress,
   onDelete,
   isDeleting = false,
-  isPending = false,
 }: StudentInfoCardProps) {
   const tintColor = useThemeColor({}, 'tint');
   const isDark = useColorScheme() === 'dark';
@@ -79,7 +77,7 @@ export function StudentInfoCard({
         </View>
         <Text numberOfLines={1} style={[styles.name, { color: primaryText }]}>{name}</Text>
         <Text style={[styles.weeks, { color: secondaryText }]}>
-          {isPending ? 'Sincronizando...' : displayedProgress}
+          {displayedProgress}
         </Text>
       </Pressable>
       {onDelete ? (

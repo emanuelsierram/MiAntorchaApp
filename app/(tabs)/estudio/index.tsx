@@ -98,6 +98,14 @@ export default function EstudioScreen() {
           studyId,
           name: studyRequest.nombrePersona,
           weeks: 'Semana 0/20',
+          phone: studyRequest.telefonoPersona,
+          address: studyRequest.direccionPersona,
+          age: String(studyRequest.edad),
+          state: studyRequest.estado,
+          reporter: String(studyRequest.personaQueReporta),
+          groupId: studyRequest.idGrupo,
+          frequency: studyRequest.frecuencia,
+          initializationDate: studyRequest.fechaInicializacion,
         },
       ]);
       Alert.alert('Registro Exitoso', `Se ha registrado a ${data.nombre} como tu nuevo estudio bíblico.`);
