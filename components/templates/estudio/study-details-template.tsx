@@ -1,7 +1,7 @@
-import { StudyDetailsCard } from '@/components/organisms/study-details-card';
-import { AddLessonFormData, AddLessonModal } from '@/components/organisms/add-lesson-modal';
+import { StudyDetailsCard } from '@/components/organisms/estudio/study-details-card';
+import { AddLessonFormData, AddLessonModal } from '@/components/organisms/estudio/add-lesson-modal';
 import { LoadingOverlay } from '@/components/molecules/loading-overlay';
-import { StudyLessonsTable } from '@/components/organisms/study-lessons-table';
+import { StudyLessonsTable } from '@/components/organisms/estudio/study-lessons-table';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import { StatusToast, StatusToastVariant } from '@/components/molecules/status-toast';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';

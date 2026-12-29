@@ -1,38 +1,62 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
+import type { IconSymbolName } from '@/components/atoms/icon-symbol';
 import { ThemedText } from '@/components/atoms/themed-text';
-import { ActivityCard } from '@/components/molecules/activity-card';
+import { ActivityCard } from '@/components/molecules/actividades/activity-card';
+import { ActivityTaskModal } from '@/components/organisms/actividades/activity-task-modal';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 export interface ActivityItem {
   id: string;
+  idTipoActividad: number;
+  fechaRealizacion: string;
   dayName: string;
   dayShort: string;
   title: string;
+  nombreTipoActividad: string;
+  codigoTipoActividad: string;
+  descripcionOtro: string | null;
+  observaciones: string | null;
+  informarObra: boolean;
+  iconName: IconSymbolName;
   isCompleted: boolean;
+}
+
+export interface ActivityTaskUpdate {
+  observaciones: string | null;
+  informarObra: boolean;
 }
 
 interface WeeklyActivitiesListProps {
   activities: ActivityItem[];
-  onToggleActivity: (id: string) => void;
+  onCompleteActivity: (id: string, update: ActivityTaskUpdate) => Promise<void>;
 }
 
-export function WeeklyActivitiesList({ activities, onToggleActivity }: WeeklyActivitiesListProps) {
+export function WeeklyActivitiesList({ activities, onCompleteActivity }: WeeklyActivitiesListProps) {
   const tintColor = useThemeColor({}, 'tint');
+  const pendingActivities = activities.filter((activity) => !activity.isCompleted);
+  const hasMultipleDays = new Set(pendingActivities.map((activity) => activity.dayName)).size > 1;
+  const [selectedActivity, setSelectedActivity] = useState<ActivityItem | null>(null);
 
   return (
     <View style={styles.container}>
-      {activities.map((activity, index) => {
+      {pendingActivities.map((activity, index) => {
         // --- LÓGICA CORREGIDA ---
         
         // 1. ¿Es el primer elemento de ese día específico? (Para poner el punto y el texto)
-        const isFirstOfDay = index === 0 || activities[index - 1].dayName !== activity.dayName;
+        const isFirstOfDay =
+          index === 0 || pendingActivities[index - 1].dayName !== activity.dayName;
         
         // 2. ¿Es el primer elemento de TODA LA LISTA? (Para ocultar la línea de arriba)
         const isFirstOfList = index === 0;
-        
-        // 3. ¿Es el último elemento de TODA LA LISTA? (Para ocultar la línea de abajo)
-        const isLastOfList = index === activities.length - 1;
+        const isLastDayGroup = !pendingActivities
+          .slice(index + 1)
+          .some((nextActivity) => nextActivity.dayName !== activity.dayName);
+        const showDayConnector = hasMultipleDays && !isLastDayGroup;
+        const showTopLine = hasMultipleDays &&
+          !isFirstOfList &&
+          (!isLastDayGroup || isFirstOfDay);
 
         return (
           <View key={activity.id} style={styles.timelineRow}>
@@ -50,7 +74,12 @@ export function WeeklyActivitiesList({ activities, onToggleActivity }: WeeklyAct
             {/* Columna Central: Línea de tiempo */}
             <View style={styles.timelineCenter}>
               {/* Arriba: Transparente SOLO si es el primero de toda la lista */}
-              <View style={[styles.topLine, { backgroundColor: isFirstOfList ? 'transparent' : tintColor }]} />
+              <View
+                style={[
+                  styles.topLine,
+                  { backgroundColor: showTopLine ? tintColor : 'transparent' },
+                ]}
+              />
               
               {/* Medio: Punto si inicia el día, línea continua si es continuación */}
               {isFirstOfDay ? (
@@ -59,25 +88,44 @@ export function WeeklyActivitiesList({ activities, onToggleActivity }: WeeklyAct
                   <IconSymbol name="checkmark" size={12} color="#FFF" />
                 </View>
               ) : (
-                <View style={[styles.centerLine, { backgroundColor: tintColor }]} />
+                <View
+                  style={[
+                    styles.centerLine,
+                    { backgroundColor: showDayConnector ? tintColor : 'transparent' },
+                  ]}
+                />
               )}
 
               {/* Abajo: Transparente SOLO si es el último de toda la lista */}
-              <View style={[styles.bottomLine, { backgroundColor: isLastOfList ? 'transparent' : tintColor }]} />
+              <View
+                style={[
+                  styles.bottomLine,
+                  { backgroundColor: showDayConnector ? tintColor : 'transparent' },
+                ]}
+              />
             </View>
 
             {/* Columna Derecha */}
             <View style={styles.cardContainer}>
-              <ActivityCard 
+              <ActivityCard
                 title={activity.title}
+                iconName={activity.iconName}
                 isCompleted={activity.isCompleted}
-                onToggle={() => onToggleActivity(activity.id)}
+                onPress={() => setSelectedActivity(activity)}
               />
             </View>
 
           </View>
         );
       })}
+      {selectedActivity ? (
+        <ActivityTaskModal
+          key={selectedActivity.id}
+          activity={selectedActivity}
+          onCancel={() => setSelectedActivity(null)}
+          onComplete={(update) => onCompleteActivity(selectedActivity.id, update)}
+        />
+      ) : null}
     </View>
   );
 }
@@ -103,8 +151,9 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   timelineCenter: {
-    width: 30,
+    width: 20,
     alignItems: 'center',
+    transform: [{ translateX: -4 }],
   },
   topLine: {
     width: 2,

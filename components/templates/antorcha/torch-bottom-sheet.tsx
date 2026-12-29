@@ -1,7 +1,8 @@
-import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { SectionHeader } from '@/components/molecules/section-header';
-import { GoalItem, GoalsList } from '@/components/organisms/goals-list';
-import { ActivityItem, WeeklyActivitiesList } from '@/components/organisms/weekly-activities-list';
+import { EmptyState } from '@/components/molecules/estudio/empty-state';
+import { WeeklyActivitiesList } from '@/components/organisms/actividades/weekly-activities-list';
+import type { ActivityItem, ActivityTaskUpdate } from '@/components/organisms/actividades/weekly-activities-list';
+import { GoalItem, GoalsList } from '@/components/organisms/antorcha/goals-list';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useMemo, useRef, useState } from 'react';
@@ -10,23 +11,23 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 interface TorchBottomSheetProps {
   activities: ActivityItem[];
   goals: GoalItem[];
-  onToggleActivity: (id: string) => void;
+  onCompleteActivity: (id: string, update: ActivityTaskUpdate) => Promise<void>;
 }
 
-export function TorchBottomSheet({ activities, goals, onToggleActivity }: TorchBottomSheetProps) {
+export function TorchBottomSheet({ activities, goals, onCompleteActivity }: TorchBottomSheetProps) {
   const bottomSheetRef = useRef<BottomSheet>(null);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
   const sheetBg = isDark ? '#1E293B' : '#FFFFFF';
-  const pillBg = isDark ? '#334155' : '#F3F4F6';
   const separatorBg = isDark ? '#334155' : '#F3F4F6';
+  const hasPendingActivities = activities.some((activity) => !activity.isCompleted);
   
   // Guardamos en qué posición está el canguro.
   const [currentSheetIndex, setCurrentSheetIndex] = useState(1);
 
   // Índices: 0 -> '7%' (minimizado), 1 -> '35%' (normal), 2 -> '95%' (expandido)
-  const snapPoints = useMemo(() => ['7%', '40%', '95%'], []);
+  const snapPoints = useMemo(() => ['5%', '40%', '95%'], []);
 
   // FUNCIÓN NUEVA: Qué hacer al tocar la píldora
   const handleToggleSheet = () => {
@@ -39,21 +40,13 @@ export function TorchBottomSheet({ activities, goals, onToggleActivity }: TorchB
     }
   };
 
-  // ACTUALIZADO: Ahora es TouchableOpacity y el ícono cambia dinámicamente
   const renderHandle = () => (
     <TouchableOpacity 
       activeOpacity={0.7} 
       onPress={handleToggleSheet} 
       style={styles.handleContainer}
     >
-      <View style={[styles.dragPill, { backgroundColor: pillBg }]}>
-        {/* Lógica: Si el índice es 0 (minimizado), muestra flecha arriba. Sino, flecha abajo */}
-        <IconSymbol 
-          name={currentSheetIndex === 0 ? "chevron.up" : "chevron.down"} 
-          size={24} 
-          color="#9CA3AF" 
-        />
-      </View>
+      <View style={styles.dragIndicator} />
     </TouchableOpacity>
   );
 
@@ -73,7 +66,16 @@ export function TorchBottomSheet({ activities, goals, onToggleActivity }: TorchB
       >
         <SectionHeader title="Actividades de la semana" iconName="calendar" />
         <View style={styles.sectionContent}>
-          <WeeklyActivitiesList activities={activities} onToggleActivity={onToggleActivity} />
+          {hasPendingActivities ? (
+            <WeeklyActivitiesList activities={activities} onCompleteActivity={onCompleteActivity} />
+          ) : (
+            <EmptyState
+              title="Sin actividades programadas"
+              subtitle="No tienes actividades programadas para esta semana."
+              iconName="calendar"
+              compact
+            />
+          )}
         </View>
 
         <View style={[styles.separator, { backgroundColor: separatorBg }]} />
@@ -104,12 +106,11 @@ const styles = StyleSheet.create({
     paddingVertical: 16, 
     paddingHorizontal: 20,
   },
-  dragPill: {
-    width: 48,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
+  dragIndicator: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#9CA3AF',
   },
   contentContainer: {
     paddingHorizontal: 24,

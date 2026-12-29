@@ -1,5 +1,5 @@
-import { AddLessonFormData } from '@/components/organisms/add-lesson-modal';
-import { StudyDetailsTemplate } from '@/components/templates/study-details-template';
+import { AddLessonFormData } from '@/components/organisms/estudio/add-lesson-modal';
+import { StudyDetailsTemplate } from '@/components/templates/estudio/study-details-template';
 import { useAlert } from '@/src/context/alert-context';
 import { EstudiosBiblicosService } from '@/src/services/estudios-biblicos.service';
 import { SessionService } from '@/src/services/session.service';

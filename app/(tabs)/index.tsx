@@ -1,16 +1,69 @@
 import LottieView from 'lottie-react-native';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Image, StatusBar, StyleSheet, View } from 'react-native';
 
 import { TorchFlame } from '@/components/atoms/torch-flame';
 import { StatusToast } from '@/components/molecules/status-toast';
-import { GoalItem } from '@/components/organisms/goals-list';
+import type {
+  ActivityItem,
+  ActivityTaskUpdate,
+} from '@/components/organisms/actividades/weekly-activities-list';
+import { GoalItem } from '@/components/organisms/antorcha/goals-list';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
-import { ActivityItem } from '@/components/organisms/weekly-activities-list';
-import { TorchBottomSheet } from '@/components/templates/torch-bottom-sheet';
+import { TorchBottomSheet } from '@/components/templates/antorcha/torch-bottom-sheet';
 import { ThemedView } from '@/components/themed-view';
-
+import type { ActivityHistoryItem } from '@/src/constants/activities';
+import { ACTIVITY_TYPE_ICONS } from '@/src/constants/activities';
 import { useTorch } from '@/src/hooks/use-torch';
+import { ActividadesService } from '@/src/services/actividades.service';
+import { useFocusEffect } from 'expo-router';
+
+const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const DAY_SHORT_NAMES = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+
+function getDateKey(date: Date) {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function getUpcomingActivities(activities: ActivityHistoryItem[], today = new Date()): ActivityItem[] {
+  const nextSevenDays = new Map<string, { dayName: string; dayShort: string }>();
+
+  for (let dayOffset = 1; dayOffset <= 7; dayOffset += 1) {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + dayOffset);
+    const dayName = DAY_NAMES[date.getDay()];
+    nextSevenDays.set(getDateKey(date), {
+      dayName: dayName.charAt(0).toUpperCase() + dayName.slice(1),
+      dayShort: DAY_SHORT_NAMES[date.getDay()],
+    });
+  }
+
+  return activities
+    .filter((activity) => nextSevenDays.has(activity.fechaRealizacion))
+    .sort((left, right) => left.fechaRealizacion.localeCompare(right.fechaRealizacion))
+    .flatMap((activity) => {
+      const day = nextSevenDays.get(activity.fechaRealizacion);
+      if (!day) return [];
+
+      return [{
+          id: String(activity.id),
+          idTipoActividad: activity.idTipoActividad,
+          fechaRealizacion: activity.fechaRealizacion,
+          dayName: day.dayName,
+          dayShort: day.dayShort,
+          nombreTipoActividad: activity.nombreTipoActividad,
+          codigoTipoActividad: activity.codigoTipoActividad,
+          descripcionOtro: activity.descripcionOtro,
+          observaciones: activity.observaciones,
+          informarObra: activity.informarObra,
+          iconName: ACTIVITY_TYPE_ICONS[activity.codigoTipoActividad] ?? 'list.bullet',
+          title: activity.codigoTipoActividad === 'OTRO'
+            ? activity.descripcionOtro?.trim() || activity.nombreTipoActividad
+            : activity.nombreTipoActividad,
+          isCompleted: activity.estado === 'HECHO',
+        }];
+    });
+}
 
 export default function HomeScreen() {
   const {
@@ -21,13 +74,8 @@ export default function HomeScreen() {
     dismissLevelUpNotice,
   } = useTorch();
 
-  const [activities, setActivities] = useState<ActivityItem[]>([
-    { id: 'act-1', dayName: 'Domingo', dayShort: 'DOM', title: 'Visitar un enfermo', isCompleted: true },
-    { id: 'act-2', dayName: 'Domingo', dayShort: 'DOM', title: 'Visitar un enfermo', isCompleted: true },
-    { id: 'act-3', dayName: 'Domingo', dayShort: 'DOM', title: 'Visitar un enfermo', isCompleted: true },
-    { id: 'act-4', dayName: 'Lunes', dayShort: 'LUN', title: 'Repartir literaturas', isCompleted: false },
-    { id: 'act-5', dayName: 'Miércoles', dayShort: 'MIÉ', title: 'Estudio bíblico', isCompleted: false },
-  ]);
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [activitiesLoadError, setActivitiesLoadError] = useState<string | null>(null);
 
   const [goals] = useState<GoalItem[]>([
     { id: 'goal-1', title: 'Estudios Bíblicos completados', iconName: 'book.circle', currentValue: 1, totalValue: 5 },
@@ -35,9 +83,67 @@ export default function HomeScreen() {
     { id: 'goal-3', title: 'Visitas a amigos de esperanza', iconName: 'person.2.fill', currentValue: 3, totalValue: 5 },
   ]);
 
-  const handleToggleActivity = (id: string) => {
-    setActivities((prev) => prev.map((act) => act.id === id ? { ...act, isCompleted: !act.isCompleted } : act));
+  const handleCompleteActivity = async (id: string, update: ActivityTaskUpdate) => {
+    const activity = activities.find((item) => item.id === id);
+    if (!activity) {
+      throw new Error('No se encontró la actividad que se desea completar.');
+    }
+
+    const activityId = Number(activity.id);
+    const normalizedPreviousObservations = activity.observaciones?.trim() || null;
+    const detailsChanged =
+      normalizedPreviousObservations !== update.observaciones ||
+      activity.informarObra !== update.informarObra;
+
+    try {
+      if (detailsChanged) {
+        await ActividadesService.update(activityId, {
+          idTipoActividad: activity.idTipoActividad,
+          descripcionOtro: activity.descripcionOtro,
+          fechaRealizacion: activity.fechaRealizacion,
+          informarObra: update.informarObra,
+          observaciones: update.observaciones,
+        });
+      }
+
+      await ActividadesService.markAsDone(activityId);
+      setActivities((currentActivities) => currentActivities.map((item) =>
+        item.id === id
+          ? { ...item, ...update, isCompleted: true }
+          : item,
+      ));
+    } catch (error) {
+      console.error('[HomeScreen] Error al completar actividad:', error);
+      throw error;
+    }
   };
+
+  const dismissActivitiesLoadError = useCallback(() => setActivitiesLoadError(null), []);
+
+  useFocusEffect(
+    useCallback(() => {
+      const controller = new AbortController();
+      let isFocused = true;
+      setActivitiesLoadError(null);
+
+      void ActividadesService.getMine(controller.signal)
+        .then((records) => {
+          if (isFocused) setActivities(getUpcomingActivities(records));
+        })
+        .catch((error: unknown) => {
+          if (!isFocused || controller.signal.aborted) return;
+          console.error('[HomeScreen] Error al cargar actividades de la semana:', error);
+          setActivitiesLoadError(
+            error instanceof Error ? error.message : 'Intenta nuevamente más tarde.',
+          );
+        });
+
+      return () => {
+        isFocused = false;
+        controller.abort();
+      };
+    }, []),
+  );
 
   return (
     <ThemedView style={styles.mainContainer}>
@@ -57,16 +163,28 @@ export default function HomeScreen() {
       {/* 2. CAPA 2 (Medio): COMPOSICIÓN DE LA ANTORCHA (Mango + Fuego) */}
       {/* pointerEvents="none" evita que la imagen bloquee los toques a la pantalla */}
       <View style={styles.torchWrapper} pointerEvents="none">
-        <Image 
-          source={require('@/assets/images/torch-handle.webp')} 
+        <Image
+          source={require('@/assets/images/torch-handle.webp')}
           style={styles.torchHandle}
-          resizeMode="contain" 
+          resizeMode="contain"
         />
-        
-        <TorchFlame
-          level={torch?.nivel ?? 0}
-          progress={torch?.porcentajeProgreso ?? 0}
-        />
+
+        {torch === null ? (
+          <View style={styles.torchLoadingContainer}>
+            <LottieView
+              source={require('@/assets/animations/loading.json')}
+              autoPlay
+              loop
+              resizeMode="contain"
+              style={styles.torchLoadingAnimation}
+            />
+          </View>
+        ) : (
+            <TorchFlame
+              level={torch.nivel}
+              progress={torch.porcentajeProgreso ?? 0}
+            />
+        )}
       </View>
       
       {/* 3. CAPA 3 (Arriba): INTERFAZ DE USUARIO */}
@@ -77,7 +195,7 @@ export default function HomeScreen() {
       <TorchBottomSheet 
         activities={activities}
         goals={goals}
-        onToggleActivity={handleToggleActivity}
+        onCompleteActivity={handleCompleteActivity}
       />
 
       {errorMessage && (
@@ -92,11 +210,21 @@ export default function HomeScreen() {
 
       {levelUpNotice !== null && (
         <StatusToast
-          title={`¡Nivel ${levelUpNotice} alcanzado!`}
-          message={`Felicidades, has alcanzado el nivel ${levelUpNotice}.`}
+          message={`¡Nivel ${levelUpNotice} alcanzado!`}
           variant="success"
-          top={145}
+          top={80}
           onDismiss={dismissLevelUpNotice}
+          presentation="torch"
+        />
+      )}
+
+      {activitiesLoadError && (
+        <StatusToast
+          title="No se pudieron cargar las actividades"
+          message={activitiesLoadError}
+          variant="error"
+          top={210}
+          onDismiss={dismissActivitiesLoadError}
         />
       )}
 
@@ -132,5 +260,18 @@ const styles = StyleSheet.create({
     height: 420,   
     top: -70, 
     marginLeft: 10     
+  },
+  torchLoadingContainer: {
+    position: 'absolute',
+    top: 0,
+    width: 330,
+    height: 420,
+    alignItems: 'center',
+    justifyContent: 'center',
+    transform: [{ translateY: -300 }],
+  },
+  torchLoadingAnimation: {
+    width: 140,
+    height: 140,
   },
 });

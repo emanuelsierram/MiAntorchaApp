@@ -4,7 +4,7 @@ import { SymbolWeight } from 'expo-symbols';
 import { ComponentProps } from 'react';
 import { OpaqueColorValue, type StyleProp, type TextStyle } from 'react-native';
 
-type IconSymbolName = keyof typeof MAPPING;
+export type IconSymbolName = keyof typeof MAPPING;
 
 /**
  * Mapeo de íconos: SF Symbols (iOS) -> Material Icons (Android/Web)
@@ -27,6 +27,7 @@ const MAPPING = {
   'info.circle': 'info-outline',
   'chevron.up': 'keyboard-arrow-up',
   'chevron.down': 'keyboard-arrow-down',
+  'clock.fill': 'access-time',
 
   // NUEVOS ÍCONOS PARA EL MENÚ INFERIOR (TABS)
   'book.fill': 'menu-book',
@@ -37,6 +38,9 @@ const MAPPING = {
   'checkmark': 'check',
   'pencil': 'edit',
   'calendar': 'calendar-today',
+  'history': 'history',
+  'briefcase.fill': 'work',
+  'magnifyingglass': 'search',
   'target': 'track-changes',
 
   // Metas y Actividades

@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 export type StatusToastVariant = 'success' | 'error';
 
 interface StatusToastProps {
-  title: string;
+  title?: string;
   message: string;
   variant: StatusToastVariant;
   top: number;
   duration?: number;
   onDismiss: () => void;
+  presentation?: 'default' | 'torch';
 }
 
 export function StatusToast({
@@ -19,8 +20,11 @@ export function StatusToast({
   top,
   duration = 5000,
   onDismiss,
+  presentation = 'default',
 }: StatusToastProps) {
   const [progress] = useState(() => new Animated.Value(1));
+  const { width: screenWidth } = useWindowDimensions();
+  const isTorchToast = presentation === 'torch';
   const color = variant === 'error' ? '#B91C1C' : '#15803D';
 
   useEffect(() => {
@@ -45,15 +49,19 @@ export function StatusToast({
       accessibilityLiveRegion="polite"
       style={[
         styles.toast,
+        isTorchToast && styles.torchToast,
         {
           backgroundColor: variant === 'error' ? '#FEF2F2' : '#F0FDF4',
           borderColor: color,
           top,
+          ...(isTorchToast
+            ? { left: 12, right: undefined, width: Math.min(176, screenWidth * 0.44) }
+            : {}),
         },
       ]}
     >
-      <Text style={[styles.title, { color }]}>{title}</Text>
-      <Text style={styles.message}>{message}</Text>
+      {!isTorchToast && title ? <Text style={[styles.title, { color }]}>{title}</Text> : null}
+      <Text style={isTorchToast ? styles.torchMessage : styles.message}>{message}</Text>
       <View style={styles.progressTrack}>
         <Animated.View
           style={[
@@ -89,6 +97,11 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 20,
   },
+  torchToast: {
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 7,
+  },
   title: {
     fontSize: 15,
     fontWeight: '700',
@@ -99,6 +112,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     marginBottom: 10,
+  },
+  torchMessage: {
+    color: '#334155',
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 16,
+    marginBottom: 8,
   },
   progressTrack: {
     height: 3,

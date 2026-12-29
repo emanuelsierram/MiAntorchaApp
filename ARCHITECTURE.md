@@ -51,6 +51,12 @@ Las moléculas agrupan átomos para resolver una interacción o pieza visual con
 |---|---|---|---|
 | `ActionCard` | Tarjeta de acción | `components/molecules/action-card.tsx` | Tarjeta pulsable con icono, título, subtítulo, flecha y variantes para menú lateral. |
 | `ActivityCard` | Tarjeta de actividad | `components/molecules/activity-card.tsx` | Muestra una actividad, su estado completado y permite alternarlo. |
+| `ActivityCard` (Actividades) | Tarjeta de actividad semanal | `components/molecules/actividades/activity-card.tsx` | Presenta una actividad pendiente o realizada con icono, título y acceso al detalle. |
+| `ActivityDateRangeFilter` | Filtro por rango de fechas | `components/molecules/actividades/activity-date-range-filter.tsx` | Permite seleccionar fechas Desde/Hasta y normaliza el rango para el historial. |
+| `ActivityStatusFilter` | Filtro por estado | `components/molecules/actividades/activity-status-filter.tsx` | Selector modal de los estados Todos, Realizado, Pendiente y En Proceso. |
+| `ActivityTypeSearch` | Buscador de tipos de actividad | `components/molecules/actividades/activity-type-search.tsx` | Busca tipos activos, admite iconos remotos o iconos locales y permite seleccionar el tipo de registro. |
+| `ActivityWeekdayFilter` | Filtro por día de la semana | `components/molecules/actividades/activity-weekday-filter.tsx` | Permite seleccionar todos los días o uno o varios días específicos. |
+| `Banner` | Banner de próximos eventos | `components/molecules/actividades/banner.tsx` | Muestra la imagen promocional, una vista previa a pantalla completa y el acceso para registrar una actividad. |
 | `EmptyState` | Estado vacío | `components/molecules/empty-state.tsx` | Comunica que una colección no tiene registros y muestra un mensaje orientativo. |
 | `FormInputField` | Campo de entrada de formulario | `components/molecules/form-input-field.tsx` | Campo con etiqueta, icono, entrada de texto y configuración de teclado. |
 | `GoalProgressRow` | Fila de progreso de meta | `components/molecules/goal-progress-row.tsx` | Muestra una meta, sus valores actual/total y una barra de progreso. |
@@ -74,6 +80,12 @@ Los organismos componen moléculas y átomos para representar bloques funcionale
 | `AddStudyForm` | Formulario para agregar estudio | `components/organisms/add-study-form.tsx` | Captura los datos de un nuevo estudio bíblico y notifica el envío mediante `StudyFormData`. |
 | `AddLessonModal` | Modal para agregar o revisar una lección | `components/organisms/add-lesson-modal.tsx` | Registra lecciones nuevas, actualiza sus datos y elimina la lección precargada mediante acciones del modal. |
 | `WeeklyActivitiesList` | Lista de actividades semanales | `components/organisms/weekly-activities-list.tsx` | Agrupa actividades por día y permite marcar/desmarcar cada actividad. |
+| `ActivityDetailModal` | Detalle y edición de actividad | `components/organisms/actividades/activity-detail-modal.tsx` | Consulta visualmente los datos de una actividad, permite editar fecha, observaciones e informar a la iglesia y puede marcarla como realizada. |
+| `ActivityHistoryFilters` | Filtros del historial | `components/organisms/actividades/activity-history-filters.tsx` | Compone los filtros de estado, rango de fechas y días de la semana. |
+| `ActivityHistoryPreview` | Vista previa del historial | `components/organisms/actividades/activity-history-preview.tsx` | Presenta hasta cinco actividades realizadas y abre su detalle; también navega al historial completo. |
+| `ActivityTaskModal` | Modal de tarea semanal | `components/organisms/actividades/activity-task-modal.tsx` | Completa una actividad pendiente con observaciones e indicador de información a la iglesia, mostrando animación y notificaciones de resultado. |
+| `AddActivityForm` | Formulario de alta de actividad | `components/organisms/actividades/add-activity-form.tsx` | Consulta tipos activos, selecciona actividad y fecha futura, captura "Otro" y envía `ActivityFormData`. |
+| `WeeklyActivitiesList` (Actividades) | Lista semanal de pendientes | `components/organisms/actividades/weekly-activities-list.tsx` | Organiza pendientes por día en una línea de tiempo y delega la finalización a `ActivityTaskModal`. |
 | `GoalsList` | Lista de metas | `components/organisms/goals-list.tsx` | Renderiza las metas del usuario usando filas de progreso. |
 | `ModoApariencia` | Selector de modo de apariencia | `components/organisms/appearance-mode.tsx` | Permite seleccionar apariencia clara, oscura o del sistema. |
 | `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `components/organisms/study-students-carousel.tsx` | Muestra las tarjetas de información de los alumnos asignados en un carrusel horizontal. |
@@ -97,6 +109,7 @@ Los templates definen una composición de alto nivel que puede recibir datos y c
 |---|---|---|---|
 | `TorchBottomSheet` | Hoja inferior de la antorcha | `components/templates/torch-bottom-sheet.tsx` | Composición principal de la hoja inferior; integra actividades semanales y metas, y expone el cambio de estado de una actividad. |
 | `StudyDetailsTemplate` | Plantilla de detalle de estudio | `components/templates/study-details-template.tsx` | Compone el encabezado `TopNavBar` con retorno, la información editable del alumno, el historial de lecciones, el modal de registro y la notificación opcional. |
+| `ActivityHistoryTemplate` | Plantilla del historial de actividades | `components/templates/actividades/activity-history-template.tsx` | Compone navegación, filtros, listado ordenado, eliminación, detalle editable, estados vacíos y notificaciones del historial. |
 
 ### Composición interna del template
 
@@ -132,6 +145,23 @@ StudyDetailsTemplate
     └── StudyLessonObservationField
 ```
 
+`ActivityHistoryTemplate` compone los siguientes componentes:
+
+```text
+ActivityHistoryTemplate
+├── TopNavBar
+├── ActivityHistoryFilters
+│   ├── ActivityStatusFilter
+│   ├── ActivityDateRangeFilter
+│   └── ActivityWeekdayFilter
+├── ActivityDetailModal
+│   ├── FormInputField
+│   ├── IconSymbol
+│   └── PrimaryButton
+├── StatusToast (opcional)
+└── LoadingOverlay
+```
+
 ## 5.1 Dependencias de moléculas por organismo
 
 Esta tabla muestra las moléculas que cada organismo compone directamente. Los átomos internos de las moléculas se describen en la sección de átomos y no se repiten aquí.
@@ -142,6 +172,12 @@ Esta tabla muestra las moléculas que cada organismo compone directamente. Los �
 | `AddLessonModal` | Modal para agregar lección | `StudyLessonDateField` (Fecha de lección), `StudyLessonObservationField` (Observación de lección), `IconSymbol` (Icono de cierre y persona). |
 | `GoalsList` | Lista de metas | `GoalProgressRow` (Fila de progreso de meta). |
 | `WeeklyActivitiesList` | Lista de actividades semanales | `ActivityCard` (Tarjeta de actividad). |
+| `ActivityDetailModal` | Detalle y edición de actividad | `FormInputField`, `StatusToast`, `PrimaryButton`, `IconSymbol` y componentes nativos. |
+| `ActivityHistoryFilters` | Filtros del historial | `ActivityStatusFilter`, `ActivityDateRangeFilter`, `ActivityWeekdayFilter`. |
+| `ActivityHistoryPreview` | Vista previa del historial | `ActionCard`, `ActivityDetailModal`, `IconSymbol`. |
+| `ActivityTaskModal` | Modal de tarea semanal | `Checkbox`, `FormInputField`, `PrimaryButton`, `SectionHeader`, `StatusToast`. |
+| `AddActivityForm` | Formulario de alta de actividad | `ActivityTypeSearch`, `FormInputField`, `PrimaryButton`, `SectionHeader`. |
+| `WeeklyActivitiesList` (Actividades) | Lista semanal | `ActivityCard`, `ActivityTaskModal`, `ThemedText`, `IconSymbol`. |
 | `MenuDrawer` | Menú lateral | `ActionCard` (Tarjeta de acción). |
 | `StudyStudentsCarousel` | Carrusel de alumnos de estudio | `StudentInfoCard` (Tarjeta de información del alumno). |
 | `StudyDetailsCard` | Información del estudiante | `SectionHeader` (Encabezado con acción de edición), `StudyInfoRow` (Fila de datos). |
@@ -157,6 +193,12 @@ Como referencia de la composición completa, estas son las dependencias atómica
 |---|---|
 | `ActionCard` | `CircularIcon`, `IconSymbol`. |
 | `ActivityCard` | `Checkbox`, `ThemedText`. |
+| `ActivityCard` (Actividades) | `IconSymbol`, `ThemedText`. |
+| `ActivityDateRangeFilter` | `IconSymbol`, componentes nativos y `DateTimePicker`. |
+| `ActivityStatusFilter` | `IconSymbol`. |
+| `ActivityTypeSearch` | `IconSymbol`, `expo-image`, componentes nativos. |
+| `ActivityWeekdayFilter` | `IconSymbol`. |
+| `Banner` | `CircularIcon`, `PrimaryButton`, `expo-image`. |
 | `EmptyState` | `CircularIcon`, `IconSymbol`, `ThemedText`. |
 | `FormInputField` | `IconSymbol`. |
 | `GoalProgressRow` | `CircularIcon`, `IconSymbol`, `ProgressBar`, `ThemedText`. |
@@ -175,10 +217,11 @@ Las páginas son rutas de Expo Router. Coordinan datos, navegación y composici�
 | Ruta | Nombre técnico (EN) | Nombre funcional (ES) | Archivo | Estado actual |
 |---|---|---|---|---|
 | `/login` | `LoginScreen` | Inicio de sesión | `app/login.tsx` | Pantalla de teléfono/PIN; usa `usePinLogin`, `AuthService` y `SessionService`. |
-| `/(tabs)` | `HomeScreen` | Mi Antorcha | `app/(tabs)/index.tsx` | Pantalla principal con animación de cielo, composición visual de la antorcha y `TorchBottomSheet`. Actualmente usa actividades y metas mock en estado local. |
+| `/(tabs)` | `HomeScreen` | Mi Antorcha | `app/(tabs)/index.tsx` | Pantalla principal con animación de cielo, composición visual de la antorcha y `TorchBottomSheet`. Consulta actividades reales y conserva las metas como datos mock locales. |
 | `/(tabs)/estudio` | `EstudioScreen` | Mis estudios bíblicos | `app/(tabs)/estudio/index.tsx` | Muestra el estado vacío cuando no hay alumnos asignados; después del primer registro muestra el carrusel, el acceso de búsqueda y el formulario. El envío todavía se gestiona localmente. |
 | `/(tabs)/estudio/[studentId]` | `StudyStudentDetailsScreen` | Detalle del estudio bíblico | `app/(tabs)/estudio/[studentId].tsx` | Consulta las lecciones, permite registrarlas y actualizar los datos del estudiante; al pulsar una fila abre el modal precargado. Las acciones de actualización/eliminación de lecciones quedan pendientes de sus endpoints. |
-| `/(tabs)/actividades` | `TabTwoScreen` | Actividades / Explorar | `app/(tabs)/actividades.tsx` | Actualmente conserva contenido de demostración del template de Expo (`Explore`, acordeones y enlaces); requiere evolución hacia el módulo funcional de actividades. |
+| `/(tabs)/actividades` | `ActivitiesScreen` | Actividades | `app/(tabs)/actividades.tsx` | Pantalla funcional que carga el historial propio, permite registrar una actividad futura, abre la vista previa del evento y navega al historial completo. |
+| `/activity-history` | `ActivityHistoryScreen` | Historial de actividades | `app/activity-history.tsx` | Lista completa filtrable por estado, rango de fechas y días; permite abrir, actualizar y eliminar actividades. |
 | `/configuration` | `ConfigurationScreen` | Configuración | `app/configuration.tsx` | Ajustes de la aplicación, modo de apariencia y cierre de sesión. |
 | `/modal` | `ModalScreen` | Modal de ejemplo | `app/modal.tsx` | Ruta modal de demostración configurada con presentación modal. |
 
@@ -200,7 +243,8 @@ El siguiente mapa registra los componentes propios utilizados directamente por c
 | `HomeScreen` (`/(tabs)`) | `ThemedView` (Contenedor tematizado), `TopNavBar` (Barra de navegación superior), `TorchBottomSheet` (Hoja inferior de la antorcha). `GoalItem` y `ActivityItem` se importan únicamente como tipos. |
 | `EstudioScreen` (`/(tabs)/estudio`) | `TopNavBar`, `EmptyState` (Estado vacío), `StudyStudentsCarousel` (Carrusel de alumnos de estudio), `ActionCard` (Tarjeta de acción), `AddStudyForm` (Formulario para agregar estudio). |
 | `StudyStudentDetailsScreen` (`/(tabs)/estudio/[studentId]`) | `StudyDetailsTemplate` (Plantilla del detalle); coordina la consulta y el registro de lecciones mediante `EstudiosBiblicosService`. |
-| `TabTwoScreen` (`/(tabs)/actividades`) | `ParallaxScrollView` (Scroll con paralaje), `IconSymbol`, `ThemedText`, `ThemedView`, `ExternalLink` (Enlace externo), `Collapsible` (Sección colapsable). |
+| `ActivitiesScreen` (`/(tabs)/actividades`) | `TopNavBar`, `Banner`, `LoadingOverlay`, `StatusToast`, `AddActivityForm`, `ActivityHistoryPreview`. |
+| `ActivityHistoryScreen` (`/activity-history`) | `ActivityHistoryTemplate`; coordina carga, caché, filtros, eliminación y actualización mediante `ActividadesService`. |
 | `ConfigurationScreen` (`/configuration`) | `TopNavBar`, `ModoApariencia` (Selector de modo de apariencia), `ActionCard`. |
 | `ModalScreen` (`/modal`) | `ThemedView`, `ThemedText`. |
 | `TabLayout` (`app/(tabs)/_layout.tsx`) | `IconSymbol` y `HapticTab` (Tab háptica), integrados en la configuración de `Tabs`. |
@@ -214,7 +258,7 @@ Las tabs están declaradas en `app/(tabs)/_layout.tsx`:
 |---|---|---|---|---|
 | `Bible Study` | `Estudio Bíblico` | `/(tabs)/estudio` | `book.fill` | Gestionar o registrar estudios bíblicos. |
 | `My Torch` | `Mi Antorcha` | `/(tabs)/index` | `flame.fill` | Vista principal de progreso, metas y actividades. |
-| `Activities` | `Actividades` | `/(tabs)/actividades` | `list.bullet` | Punto de entrada para actividades; actualmente contiene la pantalla de ejemplo de Expo. |
+| `Activities` | `Actividades` | `/(tabs)/actividades` | `list.bullet` | Registro de nuevas actividades y acceso al historial propio. |
 
 Todas las tabs usan `HapticTab` como botón y respetan el color de tinta del tema actual.
 
@@ -249,6 +293,8 @@ Son componentes reutilizables, de infraestructura o heredados del starter de Exp
 | `Colors` | Colores del tema | `src/constants/theme.ts` | Define colores de texto, fondo, tintes, iconos y estados para modo claro y oscuro. |
 | `Fonts` | Fuentes del tema | `src/constants/theme.ts` | Define familias tipográficas por plataforma. |
 | `STUDY_FREQUENCY_OPTIONS` | Opciones de frecuencia de estudio | `src/constants/study.ts` | Comparte las opciones Diario, Semanal y Mensual entre los formularios de creación y edición del estudio. |
+| `ACTIVITY_STATUS_LABELS` | Etiquetas de estado | `src/constants/activities.ts` | Traduce `HECHO`, `POR_HACER` y `EN_PROCESO` a textos visibles. |
+| `ACTIVITY_TYPE_ICONS` | Iconos por tipo de actividad | `src/constants/activities.ts` | Mapea códigos de backend a símbolos para predicación, visitas, literaturas y actividades de uso general. |
 | `API_URL` | URL de API | `src/services/auth.services.ts` | Endpoint base usado actualmente por el servicio de autenticación. |
 | `TOKEN_KEY` | Clave de token de sesión | `src/services/session.service.ts` | Clave privada de AsyncStorage para el JWT. |
 | `PHONE_KEY` | Clave de último teléfono | `src/services/session.service.ts` | Clave de AsyncStorage para recordar el último teléfono usado. |
@@ -292,6 +338,7 @@ CustomThemeProvider
 | `AuthService` | Servicio de autenticación | `src/services/auth.services.ts` | Envía credenciales a `/login` y obtiene el token `Authorization` del backend. |
 | `SessionService` | Servicio de sesión | `src/services/session.service.ts` | Guarda, obtiene y elimina el token; recuerda el último teléfono, construye cabeceras `Bearer` autorizadas y extrae el identificador del JWT. |
 | `EstudiosBiblicosService` | Servicio de estudios bíblicos | `src/services/estudios-biblicos.service.ts` | Consulta, registra, actualiza y elimina estudios bíblicos usando el token de `SessionService`. |
+| `ActividadesService` | Servicio de actividades | `src/services/actividades.service.ts` | Consulta tipos y actividades propias, crea, actualiza, elimina y marca actividades; valida respuestas y mantiene una caché de "mis actividades". |
 | `AlertService` | Servicio de alertas nativo | `src/services/alert.service.ts` | Adaptador de alertas para React Native; muestra mensajes simples con botón `Aceptar` y confirmación de cierre de sesión. |
 | `AlertService` | Servicio de alertas web | `src/services/alert.service.web.ts` | Implementación específica para web usando SweetAlert2 con el mismo fondo, color de confirmación y comportamiento modal para mensajes simples y confirmación de cierre de sesión. |
 
@@ -311,6 +358,14 @@ CustomThemeProvider
 | `StudyLessonRequest` | Solicitud de registro de lección | `src/types/study.ts` | Datos enviados al endpoint de creación: contador, estudio relacionado, fecha, observación y actividad. |
 | `StudyLessonResponse` | Respuesta de lección | `src/types/study.ts` | Datos validados de la respuesta de consulta, extendidos con el identificador de lección. |
 | `ActivityItem` | Elemento de actividad | `components/organisms/weekly-activities-list.tsx` | Modelo visual de una actividad semanal. |
+| `ActivityType` | Tipo de actividad | `src/constants/activities.ts` | Tipo remoto con identificador, código, nombre, puntos, estado activo e icono opcional. |
+| `ActivityHistoryItem` | Actividad del historial | `src/constants/activities.ts` | Registro remoto normalizado con usuario, tipo, descripción, estado, fecha, indicador de iglesia y observaciones. |
+| `CreateActivityRequest` | Solicitud de creación/actualización | `src/services/actividades.service.ts` | Contrato para POST/PUT con tipo, descripción opcional, fecha, informarObra y observaciones. |
+| `ActivityFormData` | Datos del formulario de registro | `components/organisms/actividades/add-activity-form.tsx` | Identificador/código del tipo, fecha y descripción adicional cuando el código es `OTRO`. |
+| `ActivityItem` | Elemento semanal de actividades | `components/organisms/actividades/weekly-activities-list.tsx` | Presentación agrupada por fecha y día con datos necesarios para completar la tarea. |
+| `ActivityTaskUpdate` | Datos de finalización semanal | `components/organisms/actividades/weekly-activities-list.tsx` | Observaciones e indicador `informarObra` enviados al completar una actividad. |
+| `ActivityDateRange` | Rango de fechas del historial | `components/molecules/actividades/activity-date-range-filter.tsx` | Guarda los límites opcionales `fromDate` y `toDate`. |
+| `ActivityStatusFilterValue` | Estado seleccionado del filtro | `components/molecules/actividades/activity-status-filter.tsx` | Unión con `TODOS`, `HECHO`, `POR_HACER` y `EN_PROCESO`. |
 | `GoalItem` | Elemento de meta | `components/organisms/goals-list.tsx` | Modelo visual de una meta con progreso. |
 | `ThemeSetting` | Preferencia de tema | `src/context/theme-context.tsx` | Unión `light`, `dark` o `system`. |
 
@@ -326,7 +381,21 @@ CustomThemeProvider
 
 ### Actividades y metas
 
-`HomeScreen` crea datos mock locales, los pasa a `TorchBottomSheet` y permite alternar el estado de las actividades. Todavía no existe un servicio de persistencia o consulta de actividades/metas.
+`HomeScreen` consulta actividades reales mediante `ActividadesService`, las convierte a `ActivityItem` y las pasa a `TorchBottomSheet` para mostrar las tareas próximas o pendientes. Las metas continúan siendo datos mock locales y no tienen persistencia de dominio.
+
+### Registro e historial de actividades
+
+`ActivitiesScreen` consulta `GET /api/actividades/tipos` al montar `AddActivityForm`; los tipos se filtran para mostrar solo los activos y permiten buscar por nombre. Si el tipo es `OTRO`, el formulario exige una descripción. La fecha siempre debe ser posterior a hoy y se envía como `YYYY-MM-DD`.
+
+Al enviar, `ActivitiesScreen` crea el contrato mediante `POST /api/actividades`, invalidando la caché propia y recargando el historial. El botón del `Banner` desplaza el formulario al final del scroll y su vista previa mantiene la imagen de evento y el acceso directo al registro. Las respuestas exitosas muestran `StatusToast`; los errores permanecen visibles para permitir reintento.
+
+`ActivityHistoryScreen` usa `useFocusEffect` y `ActividadesService.getMine()` para cargar `GET /api/actividades`. Puede reutilizar caché sin volver a consultar y cancela solicitudes anteriores al perder el foco. El listado se filtra combinadamente por estado, rango de fechas y día de la semana, y se ordena por fecha descendente y posteriormente por ID descendente.
+
+`ActivityHistoryTemplate` presenta el contador, el estado vacío, los badges de estado, la eliminación con confirmación nativa y el detalle editable. `ActivityDetailModal` permite cambiar fecha, observaciones e `informarObra`; si se activa informar obra, exige observaciones. Al guardar usa `PUT /api/actividades/{id}` y, si el usuario activa completar, después llama `PUT /api/actividades/{id}/estado` con `{ "estado": "HECHO" }`. La eliminación usa `DELETE /api/actividades/{id}`.
+
+### Actividades semanales en Mi Antorcha
+
+`HomeScreen` normaliza las actividades reales obtenidas por `ActividadesService.getMine()` y genera `ActivityItem` para las fechas próximas o pendientes. `WeeklyActivitiesList` agrupa por día y muestra una línea de tiempo. `ActivityTaskModal` permite completar la tarea, exige observaciones cuando `informarObra` está activo y ejecuta `update` seguido de `markAsDone`. Al completar se anima el progreso y se retira la actividad de la lista pendiente.
 
 ### Estudios bíblicos
 
@@ -338,8 +407,9 @@ CustomThemeProvider
 
 ## 15. Observaciones de mantenimiento
 
-- `app/(tabs)/actividades.tsx` conserva contenido de demostración de Expo y debería reemplazarse o renombrarse cuando el módulo de actividades tenga su diseño definitivo.
+- `components/templates/actividades/.gitkeep` no contiene implementación y puede eliminarse una vez exista al menos una plantilla adicional en la carpeta.
+- Validar en producción los permisos de cámara y galería si `expo-image` o futuras vistas incorporan carga de archivos; el módulo actual solo muestra imágenes remotas/locales.
 - La pantalla principal referencia una animación de fuego en `assets/animations/fire.json`; debe verificarse que el archivo exista antes de generar un build de producción.
-- Los datos de actividades y metas de `HomeScreen` son mocks locales y no deben considerarse persistencia de dominio.
+- Las metas de `HomeScreen` siguen siendo mocks locales y no deben considerarse persistencia de dominio; las actividades usan `ActividadesService`.
 - El mock de autenticación con PIN `1234` es exclusivamente para pruebas locales y debe retirarse o protegerse mediante configuración de entorno antes de producción.
 - Los nombres de carpetas y componentes atómicos están en inglés, mientras que el contenido visible está principalmente en español. Esta convención debe mantenerse para distinguir API técnica de lenguaje de producto.

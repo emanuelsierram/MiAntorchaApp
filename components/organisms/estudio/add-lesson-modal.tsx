@@ -1,7 +1,7 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { LoadingOverlay } from '@/components/molecules/loading-overlay';
-import { StudyLessonDateField } from '@/components/molecules/study-lesson-date-field';
-import { StudyLessonObservationField } from '@/components/molecules/study-lesson-observation-field';
+import { StudyLessonDateField } from '@/components/molecules/estudio/study-lesson-date-field';
+import { StudyLessonObservationField } from '@/components/molecules/estudio/study-lesson-observation-field';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
