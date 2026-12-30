@@ -5,7 +5,6 @@ import { StatusToast } from '@/components/molecules/status-toast';
 import type { StatusToastVariant } from '@/components/molecules/status-toast';
 import type { ActivityHistoryItem } from '@/src/constants/activities';
 import { ACTIVITY_STATUS_LABELS } from '@/src/constants/activities';
-import { useAlert } from '@/src/context/alert-context';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { ActividadesService } from '@/src/services/actividades.service';
@@ -49,7 +48,6 @@ export function ActivityDetailModal({ activity, onClose, onSaved }: ActivityDeta
     message: string;
     variant: StatusToastVariant;
   } | null>(null);
-  const { showAlert } = useAlert();
   const isDark = useColorScheme() === 'dark';
   const tintColor = useThemeColor({}, 'tint');
   const textColor = isDark ? '#F8FAFC' : '#10234D';
@@ -63,15 +61,8 @@ export function ActivityDetailModal({ activity, onClose, onSaved }: ActivityDeta
   const currentStatusLabel = ACTIVITY_STATUS_LABELS[activity.estado] ?? activity.estado;
 
   const handleInformarObraPress = () => {
-    if (informarObra) return;
-
-    showAlert({
-      title: 'Confirmar información a la iglesia',
-      text: '¿Confirmas que quieres informar esta actividad a la iglesia?',
-      confirmText: 'Confirmar',
-      cancelText: 'Cancelar',
-      onConfirm: () => setInformarObra(true),
-    });
+    setInformarObra(true);
+    setIsEditing(true);
   };
 
   const handleSave = async () => {
@@ -88,23 +79,36 @@ export function ActivityDetailModal({ activity, onClose, onSaved }: ActivityDeta
     setIsSaving(true);
     setRequestNotice(null);
     try {
-      await ActividadesService.update(activity.id, {
-        idTipoActividad: activity.idTipoActividad,
-        descripcionOtro: activity.descripcionOtro,
-        fechaRealizacion,
-        informarObra,
-        observaciones: observaciones.trim() || null,
-      });
-      if (markAsDone && !isCompleted) {
-        await ActividadesService.markAsDone(activity.id);
+      const savedFechaRealizacion = isCompleted ? activity.fechaRealizacion : fechaRealizacion;
+      const savedObservaciones = observaciones.trim() || null;
+      if (isCompleted) {
+        await ActividadesService.updateCompleted(activity.id, {
+          idTipoActividad: activity.idTipoActividad,
+          descripcionOtro: activity.descripcionOtro,
+          fechaRealizacion: savedFechaRealizacion,
+          informarObra,
+          observaciones: savedObservaciones,
+          estado: 'HECHO',
+        });
+      } else {
+        await ActividadesService.update(activity.id, {
+          idTipoActividad: activity.idTipoActividad,
+          descripcionOtro: activity.descripcionOtro,
+          fechaRealizacion: savedFechaRealizacion,
+          informarObra,
+          observaciones: savedObservaciones,
+        });
+        if (markAsDone) {
+          await ActividadesService.markAsDone(activity.id);
+        }
       }
 
       onSaved?.({
         ...activity,
-        fechaRealizacion,
+        fechaRealizacion: savedFechaRealizacion,
         informarObra,
-        observaciones: observaciones.trim() || null,
-        estado: markAsDone ? 'HECHO' : activity.estado,
+        observaciones: savedObservaciones,
+        estado: isCompleted || markAsDone ? 'HECHO' : activity.estado,
       });
       onClose();
     } catch (error) {
@@ -150,7 +154,7 @@ export function ActivityDetailModal({ activity, onClose, onSaved }: ActivityDeta
             contentContainerStyle={styles.content}
           >
             <View style={styles.header}>
-              {isCompleted ? (
+              {isCompleted && !isEditing ? (
                 <View style={styles.headerIcon}>
                   <IconSymbol name="list.bullet" size={26} color={tintColor} />
                 </View>
@@ -183,7 +187,7 @@ export function ActivityDetailModal({ activity, onClose, onSaved }: ActivityDeta
               <Text style={[styles.activityTitle, { color: textColor }]}>{activityName}</Text>
             </View>
 
-            {isEditing ? (
+            {isEditing && !isCompleted ? (
               <>
                 <Pressable
                   accessibilityRole="button"
@@ -237,7 +241,7 @@ export function ActivityDetailModal({ activity, onClose, onSaved }: ActivityDeta
               </View>
             )}
 
-            {isEditing ? (
+            {isEditing && !isCompleted ? (
               <Pressable
                 accessibilityRole="checkbox"
                 accessibilityLabel="Cambiar estado a Realizado"
@@ -292,12 +296,12 @@ export function ActivityDetailModal({ activity, onClose, onSaved }: ActivityDeta
               </View>
             )}
 
-            {(isEditing ? markAsDone : isCompleted) && (
+            {(isEditing ? isCompleted || markAsDone : isCompleted) && (
               <Pressable
                 accessibilityRole="checkbox"
                 accessibilityLabel="Informar a la iglesia"
-                accessibilityState={{ checked: informarObra, disabled: isSaving || (!isEditing && informarObra) }}
-                disabled={isSaving || (!isEditing && informarObra)}
+                accessibilityState={{ checked: informarObra, disabled: isSaving }}
+                disabled={isSaving}
                 onPress={isEditing
                   ? () => setInformarObra((checked) => !checked)
                   : handleInformarObraPress}

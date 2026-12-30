@@ -6,7 +6,7 @@ export interface ActivityType {
   nombre: string;
   puntos: number;
   activo: boolean;
-  imgIcon?: string | null;
+  icono?: string | null;
 }
 
 export interface ActivityHistoryItem {
@@ -15,11 +15,23 @@ export interface ActivityHistoryItem {
   idTipoActividad: number;
   codigoTipoActividad: string;
   nombreTipoActividad: string;
+  icono?: string | null;
   descripcionOtro: string | null;
   estado: string;
   fechaRealizacion: string;
   informarObra: boolean;
   observaciones: string | null;
+}
+
+export function attachActivityTypeIcons(
+  activities: ActivityHistoryItem[],
+  activityTypes: ActivityType[],
+): ActivityHistoryItem[] {
+  const iconByTypeId = new Map(activityTypes.map(({ id, icono }) => [id, icono ?? null]));
+  return activities.map((activity) => ({
+    ...activity,
+    icono: iconByTypeId.get(activity.idTipoActividad) ?? null,
+  }));
 }
 
 export const ACTIVITY_STATUS_LABELS: Record<string, string> = {

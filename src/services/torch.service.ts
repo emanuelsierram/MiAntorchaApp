@@ -13,17 +13,17 @@ const WEBSOCKET_URL = `${API_BASE_URL.replace(/^http/, 'ws')}/ws`;
 const ANTORCHA_DESTINATION = '/user/queue/antorcha';
 const TORCH_UPDATED_EVENT = 'TORCH_PROGRESS_UPDATED';
 const MOCK_LEVEL_DESCRIPTIONS: Record<TorchLevel, string> = {
-  0: 'Antorcha en preparación',
-  1: 'Luz inicial',
-  2: 'Luz en crecimiento',
-  3: 'Servidor en formación',
-  4: 'Servidor comprometido',
-  5: 'Discípulo constante',
-  6: 'Servidor dedicado',
-  7: 'Evangelista en formación',
-  8: 'Evangelista comprometido',
-  9: 'Evangelista profesional',
-  10: 'Antorcha de excelencia',
+  0: 'Oscuridad',
+  1: 'Antorcha inicial',
+  2: 'Antorcha en preparación',
+  3: 'Luz inicial',
+  4: 'Luz en crecimiento',
+  5: 'Misionero en formación',
+  6: 'Misionero comprometido',
+  7: 'Misionero constante',
+  8: 'Misionero dedicado',
+  9: 'Misionero profesional',
+  10: 'Misionero Excelente',
 };
 
 interface TorchSocketCallbacks {

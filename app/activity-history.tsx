@@ -1,7 +1,10 @@
 import { ActivityHistoryTemplate } from '@/components/templates/actividades/activity-history-template';
 import type { ActivityDateRange } from '@/components/molecules/actividades/activity-date-range-filter';
 import type { ActivityStatusFilterValue } from '@/components/molecules/actividades/activity-status-filter';
-import type { ActivityHistoryItem } from '@/src/constants/activities';
+import {
+  attachActivityTypeIcons,
+  type ActivityHistoryItem,
+} from '@/src/constants/activities';
 import { ActividadesService } from '@/src/services/actividades.service';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
@@ -17,6 +20,7 @@ export default function ActivityHistoryScreen() {
   const router = useRouter();
   const [activities, setActivities] = useState<ActivityHistoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingActivityTypes, setIsLoadingActivityTypes] = useState(true);
   const [deletingActivityId, setDeletingActivityId] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<ActivityStatusFilterValue>('TODOS');
   const [dateRange, setDateRange] = useState<ActivityDateRange>({
@@ -35,9 +39,32 @@ export default function ActivityHistoryScreen() {
       let isFocused = true;
       const controller = new AbortController();
       const cachedActivities = ActividadesService.getCachedMine();
+      const cachedActivityTypes = ActividadesService.getCachedTypes();
+      let resolvedActivityTypes = cachedActivityTypes ?? [];
+      if (cachedActivities !== null) {
+        setActivities(attachActivityTypeIcons(cachedActivities, resolvedActivityTypes));
+      }
+      setIsLoadingActivityTypes(cachedActivityTypes === null);
+      void ActividadesService.getTypes(controller.signal)
+        .then((types) => {
+          resolvedActivityTypes = types;
+          if (isFocused) {
+            setActivities((current) => attachActivityTypeIcons(current, types));
+          }
+        })
+        .catch((error: unknown) => {
+          if (!controller.signal.aborted) {
+            console.error('[ActivityHistoryScreen] Error al cargar los iconos de tipos de actividad:', error);
+          }
+          resolvedActivityTypes = [];
+          if (isFocused) setActivities((current) => attachActivityTypeIcons(current, []));
+          return [];
+        })
+        .finally(() => {
+          if (isFocused) setIsLoadingActivityTypes(false);
+        });
 
       if (cachedActivities !== null) {
-        setActivities(cachedActivities);
         setIsLoading(false);
         return () => {
           isFocused = false;
@@ -48,7 +75,9 @@ export default function ActivityHistoryScreen() {
       setIsLoading(true);
       void ActividadesService.getMine(controller.signal)
         .then((records) => {
-          if (isFocused) setActivities(records);
+          if (isFocused) {
+            setActivities(attachActivityTypeIcons(records, resolvedActivityTypes));
+          }
         })
         .catch((error: unknown) => {
           if (!isFocused || controller.signal.aborted) return;
@@ -95,7 +124,9 @@ export default function ActivityHistoryScreen() {
 
   const handleActivityUpdated = useCallback((updatedActivity: ActivityHistoryItem) => {
     setActivities((current) =>
-      current.map((activity) => activity.id === updatedActivity.id ? updatedActivity : activity),
+      current.map((activity) => activity.id === updatedActivity.id
+        ? { ...updatedActivity, icono: activity.icono }
+        : activity),
     );
     setNotification({
       title: 'Actividad actualizada',
@@ -141,6 +172,7 @@ export default function ActivityHistoryScreen() {
       dateRange={dateRange}
       weekdays={weekdays}
       isLoading={isLoading}
+      isLoadingIcons={isLoadingActivityTypes}
       deletingActivityId={deletingActivityId}
       notification={notification}
       onStatusChange={setStatusFilter}

@@ -1,18 +1,20 @@
+import type { IconSymbolName } from '@/components/atoms/icon-symbol';
 import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { ThemedText } from '@/components/atoms/themed-text';
+import { ActivityTypeIcon } from '@/components/molecules/actividades/activity-type-icon';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
-import type { IconSymbolName } from '@/components/atoms/icon-symbol';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 interface ActivityCardProps {
   title: string;
   iconName: IconSymbolName;
+  iconUrl?: string | null;
   isCompleted: boolean;
   onPress: () => void;
 }
 
-export function ActivityCard({ title, iconName, isCompleted, onPress }: ActivityCardProps) {
+export function ActivityCard({ title, iconName, iconUrl, isCompleted, onPress }: ActivityCardProps) {
   const isDark = useColorScheme() === 'dark';
   const tintColor = useThemeColor({}, 'tint');
   const iconColor = isCompleted ? '#15803D' : tintColor;
@@ -33,7 +35,12 @@ export function ActivityCard({ title, iconName, isCompleted, onPress }: Activity
       ]}
     >
       <View style={[styles.iconContainer, { backgroundColor: isDark ? '#0F172A' : '#EFF6FF' }]}>
-        <IconSymbol name={iconName} size={20} color={iconColor} />
+        <ActivityTypeIcon
+          icono={iconUrl}
+          fallbackIconName={iconName}
+          size={26}
+          color={iconColor}
+        />
       </View>
       <ThemedText style={styles.title} type="default">
         {title}

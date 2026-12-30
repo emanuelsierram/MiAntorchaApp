@@ -4,6 +4,7 @@ import { SessionService } from '@/src/services/session.service';
 const API_URL = 'https://portex-2scu.onrender.com/api/actividades/tipos';
 const ACTIVITIES_API_URL = 'https://portex-2scu.onrender.com/api/actividades';
 let myActivitiesCache: ActivityHistoryItem[] | null = null;
+let activityTypesCache: ActivityType[] | null = null;
 let myActivitiesCacheRevision = 0;
 let latestMyActivitiesRequestId = 0;
 
@@ -20,6 +21,10 @@ export interface CreateActivityRequest {
   observaciones: string | null;
 }
 
+export interface UpdateCompletedActivityRequest extends CreateActivityRequest {
+  estado: 'HECHO';
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -29,7 +34,8 @@ function parseActivityType(value: unknown): ActivityType {
     throw new Error('Un tipo de actividad recibido no tiene un formato válido.');
   }
 
-  const { id, codigo, nombre, puntos, activo, imgIcon } = value;
+  const { id, codigo, nombre, puntos, activo } = value;
+  const icono = value.icono !== undefined ? value.icono : value.imgIcon;
   if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 1) {
     throw new Error('Un tipo de actividad no tiene un identificador válido.');
   }
@@ -45,7 +51,7 @@ function parseActivityType(value: unknown): ActivityType {
   if (typeof activo !== 'boolean') {
     throw new Error(`El tipo de actividad "${codigo}" no tiene un estado válido.`);
   }
-  if (imgIcon !== undefined && imgIcon !== null && typeof imgIcon !== 'string') {
+  if (icono !== undefined && icono !== null && typeof icono !== 'string') {
     throw new Error(`El icono del tipo de actividad "${codigo}" no tiene una URL válida.`);
   }
 
@@ -55,7 +61,7 @@ function parseActivityType(value: unknown): ActivityType {
     nombre,
     puntos,
     activo,
-    ...(typeof imgIcon === 'string' ? { imgIcon } : {}),
+    ...(icono === null || typeof icono === 'string' ? { icono } : {}),
   };
 }
 
@@ -205,6 +211,9 @@ export const ActividadesService = {
   getCachedMine: (): ActivityHistoryItem[] | null =>
     myActivitiesCache ? [...myActivitiesCache] : null,
 
+  getCachedTypes: (): ActivityType[] | null =>
+    activityTypesCache ? activityTypesCache.map((activityType) => ({ ...activityType })) : null,
+
   update: async (activityId: number, activity: CreateActivityRequest): Promise<void> => {
     const idSegment = getActivityIdSegment(activityId);
     await putActivityResource(
@@ -212,6 +221,19 @@ export const ActividadesService = {
       activity,
       'Actualizando datos de actividad',
       'No se pudieron actualizar los datos de la actividad.',
+    );
+  },
+
+  updateCompleted: async (
+    activityId: number,
+    activity: UpdateCompletedActivityRequest,
+  ): Promise<void> => {
+    const idSegment = getActivityIdSegment(activityId);
+    await putActivityResource(
+      `${idSegment}/hecha`,
+      activity,
+      'Actualizando actividad realizada',
+      'No se pudieron actualizar los datos de la actividad realizada.',
     );
   },
 
@@ -301,6 +323,10 @@ export const ActividadesService = {
   },
 
   getTypes: async (signal?: AbortSignal): Promise<ActivityType[]> => {
+    if (activityTypesCache !== null) {
+      return activityTypesCache.map((activityType) => ({ ...activityType }));
+    }
+
     const requestStartedAt = Date.now();
     console.info('[ActividadesService] Consultando tipos de actividad:', API_URL);
     const headers = await getRequiredAuthHeaders();
@@ -335,8 +361,9 @@ export const ActividadesService = {
     }
 
     const activityTypes = payload.map(parseActivityType);
+    activityTypesCache = activityTypes;
     console.info('[ActividadesService] Tipos de actividad cargados:', activityTypes.length);
-    return activityTypes;
+    return activityTypes.map((activityType) => ({ ...activityType }));
   },
 
   create: async (activity: CreateActivityRequest): Promise<number> => {
