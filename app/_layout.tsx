@@ -54,6 +54,7 @@ function AppContent() {
         <Stack.Screen name="activity-history" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
         <Stack.Screen name="configuration" options={{ headerShown: false }} />
+        <Stack.Screen name="member-details" options={{ headerShown: false }} />
       </Stack>
       {!isReady && (
         <View
