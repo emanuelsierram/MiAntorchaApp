@@ -63,7 +63,9 @@ export function Banner({ onAddActivity }: BannerProps) {
             <Image
               accessibilityLabel="Próximo evento: Encuentro Bíblico"
               contentFit="contain"
-              source={require('@/assets/images/banner.webp')}
+              source={{
+                uri: 'https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=1600&q=85',
+              }}
               style={styles.previewImage}
             />
           </View>
