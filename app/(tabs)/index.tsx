@@ -1,6 +1,6 @@
 import LottieView from 'lottie-react-native';
 import { useCallback, useState } from 'react';
-import { Image, StatusBar, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StatusBar, StyleSheet, View } from 'react-native';
 
 import { TorchFlame } from '@/components/atoms/torch-flame';
 import { StatusToast } from '@/components/molecules/status-toast';
@@ -9,6 +9,7 @@ import type {
   ActivityTaskUpdate,
 } from '@/components/organisms/actividades/weekly-activities-list';
 import { GoalItem } from '@/components/organisms/antorcha/goals-list';
+import { TorchDetailsOverlay } from '@/components/organisms/antorcha/torch-details-overlay';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import { TorchBottomSheet } from '@/components/templates/antorcha/torch-bottom-sheet';
 import { ThemedView } from '@/components/themed-view';
@@ -27,22 +28,22 @@ function getDateKey(date: Date) {
 }
 
 function getUpcomingActivities(activities: ActivityHistoryItem[], today = new Date()): ActivityItem[] {
-  const nextSevenDays = new Map<string, { dayName: string; dayShort: string }>();
+  const visibleDays = new Map<string, { dayName: string; dayShort: string }>();
 
-  for (let dayOffset = 1; dayOffset <= 7; dayOffset += 1) {
+  for (let dayOffset = 0; dayOffset <= 7; dayOffset += 1) {
     const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + dayOffset);
     const dayName = DAY_NAMES[date.getDay()];
-    nextSevenDays.set(getDateKey(date), {
+    visibleDays.set(getDateKey(date), {
       dayName: dayName.charAt(0).toUpperCase() + dayName.slice(1),
       dayShort: DAY_SHORT_NAMES[date.getDay()],
     });
   }
 
   return activities
-    .filter((activity) => nextSevenDays.has(activity.fechaRealizacion))
+    .filter((activity) => visibleDays.has(activity.fechaRealizacion))
     .sort((left, right) => left.fechaRealizacion.localeCompare(right.fechaRealizacion))
     .flatMap((activity) => {
-      const day = nextSevenDays.get(activity.fechaRealizacion);
+      const day = visibleDays.get(activity.fechaRealizacion);
       if (!day) return [];
 
       return [{
@@ -76,6 +77,7 @@ export default function HomeScreen() {
 
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [activitiesLoadError, setActivitiesLoadError] = useState<string | null>(null);
+  const [isTorchDetailsVisible, setTorchDetailsVisible] = useState(false);
 
   const [goals] = useState<GoalItem[]>([
     { id: 'goal-1', title: 'Estudios Bíblicos completados', iconName: 'book.circle', currentValue: 1, totalValue: 5 },
@@ -149,50 +151,56 @@ export default function HomeScreen() {
     <ThemedView style={styles.mainContainer}>
       <StatusBar barStyle="light-content" />
 
-      {/* 1. CAPA 1 (Fondo): LOTTIE ANIMADO */}
-      <View style={styles.backgroundAnimationContainer} pointerEvents="none">
-        <LottieView
-          source={require('@/assets/animations/moon-night-sky.json')}
-          autoPlay
-          loop
-          resizeMode="cover"
-          style={styles.backgroundAnimation}
-        />
-      </View>
-
-      {/* 2. CAPA 2 (Medio): COMPOSICIÓN DE LA ANTORCHA (Mango + Fuego) */}
-      {/* pointerEvents="none" evita que la imagen bloquee los toques a la pantalla */}
-      <View style={styles.torchWrapper} pointerEvents="none">
-        <Image
-          source={require('@/assets/images/torch-handle.webp')}
-          style={styles.torchHandle}
-          resizeMode="contain"
-        />
-
-        {torch === null ? (
-          <View style={styles.torchLoadingContainer}>
+      {torch === null ? (
+        <View style={styles.loadingAnimationContainer} pointerEvents="none">
+          <LottieView
+            source={require('@/assets/animations/Mi_Antorcha_Flame_Loader_v1.json')}
+            autoPlay
+            loop
+            resizeMode="cover"
+            style={styles.loadingAnimation}
+          />
+        </View>
+      ) : (
+        <>
+          <View style={styles.backgroundAnimationContainer} pointerEvents="none">
             <LottieView
-              source={require('@/assets/animations/loading.json')}
+              source={require('@/assets/animations/moon-night-sky.json')}
               autoPlay
               loop
-              resizeMode="contain"
-              style={styles.torchLoadingAnimation}
+              resizeMode="cover"
+              style={styles.backgroundAnimation}
             />
           </View>
-        ) : (
+
+          <View style={styles.torchWrapper} pointerEvents="none">
+            <Image
+              source={require('@/assets/images/torch-handle.webp')}
+              style={styles.torchHandle}
+              resizeMode="contain"
+            />
             <TorchFlame
               level={torch.nivel}
               progress={torch.porcentajeProgreso ?? 0}
             />
-        )}
-      </View>
-      
-      {/* 3. CAPA 3 (Arriba): INTERFAZ DE USUARIO */}
-      <TopNavBar 
-        title=""
-      />
+          </View>
+        </>
+      )}
 
-      <TorchBottomSheet 
+      {torch !== null && (
+        <Pressable
+          style={[styles.torchWrapper, styles.torchTapTarget]}
+          hitSlop={torch.nivel > 0 ? { top: 300, left: 0, right: 0, bottom: 0 } : undefined}
+          accessibilityRole="button"
+          accessibilityLabel="Mostrar información de la antorcha"
+          onPress={() => setTorchDetailsVisible(true)}
+        />
+      )}
+
+      {/* 3. CAPA 3 (Arriba): INTERFAZ DE USUARIO */}
+      <TopNavBar title="" />
+
+      <TorchBottomSheet
         activities={activities}
         goals={goals}
         onCompleteActivity={handleCompleteActivity}
@@ -228,6 +236,12 @@ export default function HomeScreen() {
         />
       )}
 
+      {torch !== null && isTorchDetailsVisible && (
+        <TorchDetailsOverlay
+          torch={torch}
+          onClose={() => setTorchDetailsVisible(false)}
+        />
+      )}
     </ThemedView>
   );
 }
@@ -248,6 +262,14 @@ const styles = StyleSheet.create({
     left: 0,
     zIndex: 0,
   },
+  loadingAnimationContainer: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 0,
+  },
+  loadingAnimation: {
+    width: '100%',
+    height: '100%',
+  },
   // Contenedor que agrupa el mango y el fuego
   torchWrapper: {
     position: 'absolute',
@@ -255,23 +277,14 @@ const styles = StyleSheet.create({
     bottom: '2%',
     alignItems: 'center', // Asegura que el fuego y el mango estén centrados entre sí
   },
+  torchTapTarget: {
+    width: 340,
+    height: 420,
+  },
   torchHandle: {
     width: 330,          // Tamaño ajustado para pantallas móviles reales
     height: 420,   
     top: -70, 
     marginLeft: 10     
-  },
-  torchLoadingContainer: {
-    position: 'absolute',
-    top: 0,
-    width: 330,
-    height: 420,
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ translateY: -300 }],
-  },
-  torchLoadingAnimation: {
-    width: 140,
-    height: 140,
   },
 });

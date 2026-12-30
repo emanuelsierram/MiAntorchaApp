@@ -385,7 +385,7 @@ CustomThemeProvider
 
 ### Registro e historial de actividades
 
-`ActivitiesScreen` consulta `GET /api/actividades/tipos` al montar `AddActivityForm`; los tipos se filtran para mostrar solo los activos y permiten buscar por nombre. Si el tipo es `OTRO`, el formulario exige una descripción. La fecha siempre debe ser posterior a hoy y se envía como `YYYY-MM-DD`.
+`ActivitiesScreen` consulta `GET /api/actividades/tipos` al montar `AddActivityForm`; los tipos se filtran para mostrar solo los activos y permiten buscar por nombre. Si el tipo es `OTRO`, el formulario exige una descripción. La fecha debe ser hoy o futura y se envía como `YYYY-MM-DD`.
 
 Al enviar, `ActivitiesScreen` crea el contrato mediante `POST /api/actividades`, invalidando la caché propia y recargando el historial. El botón del `Banner` desplaza el formulario al final del scroll y su vista previa mantiene la imagen de evento y el acceso directo al registro. Las respuestas exitosas muestran `StatusToast`; los errores permanecen visibles para permitir reintento.
 
@@ -395,7 +395,7 @@ Al enviar, `ActivitiesScreen` crea el contrato mediante `POST /api/actividades`,
 
 ### Actividades semanales en Mi Antorcha
 
-`HomeScreen` normaliza las actividades reales obtenidas por `ActividadesService.getMine()` y genera `ActivityItem` para las fechas próximas o pendientes. `WeeklyActivitiesList` agrupa por día y muestra una línea de tiempo. `ActivityTaskModal` permite completar la tarea, exige observaciones cuando `informarObra` está activo y ejecuta `update` seguido de `markAsDone`. Al completar se anima el progreso y se retira la actividad de la lista pendiente.
+`HomeScreen` normaliza las actividades reales obtenidas por `ActividadesService.getMine()` y genera `ActivityItem` para las fechas desde hoy hasta siete días después. `WeeklyActivitiesList` agrupa por día y muestra una línea de tiempo. `ActivityTaskModal` permite completar la tarea, exige observaciones cuando `informarObra` está activo y ejecuta `update` seguido de `markAsDone`. Al completar se anima el progreso y se retira la actividad de la lista pendiente.
 
 ### Estudios bíblicos
 

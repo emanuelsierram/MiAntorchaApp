@@ -8,6 +8,8 @@ export interface TorchState {
   id: number;
   nivel: TorchLevel;
   idUsuario: string;
+  descripcion: string;
+  icono: string | null;
   totalPuntos?: number;
   porcentajeProgreso?: number;
   puntosSiguienteNivel?: number;

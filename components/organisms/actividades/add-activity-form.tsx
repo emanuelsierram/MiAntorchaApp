@@ -16,10 +16,9 @@ import {
   View,
 } from 'react-native';
 
-function getTomorrow() {
+function getToday() {
   const date = new Date();
   date.setHours(0, 0, 0, 0);
-  date.setDate(date.getDate() + 1);
   return date;
 }
 
@@ -94,7 +93,7 @@ export function AddActivityForm({ onSubmit }: AddActivityFormProps) {
     if (isSubmitting) return;
 
     if (!selectedType || !selectedDate) {
-      Alert.alert('Atención', 'Selecciona el tipo de actividad y una fecha futura.');
+      Alert.alert('Atención', 'Selecciona el tipo de actividad y una fecha desde hoy.');
       return;
     }
 
@@ -166,7 +165,7 @@ export function AddActivityForm({ onSubmit }: AddActivityFormProps) {
         <FormInputField
           iconName="calendar"
           label="Fecha"
-          placeholder="Selecciona una fecha futura"
+          placeholder="Selecciona hoy o una fecha futura"
           value={selectedDate ? formatDateForDisplay(selectedDate) : ''}
           onChangeText={() => undefined}
           editable={false}
@@ -176,20 +175,20 @@ export function AddActivityForm({ onSubmit }: AddActivityFormProps) {
 
       {isDatePickerOpen && (
         <DateTimePicker
-          value={selectedDate ?? getTomorrow()}
+          value={selectedDate ?? getToday()}
           mode="date"
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-          minimumDate={getTomorrow()}
+          minimumDate={getToday()}
           onChange={(event, date) => {
             if (!date || event.type === 'dismissed') {
               setIsDatePickerOpen(false);
               return;
             }
 
-            const earliestAllowedDate = getTomorrow();
+            const earliestAllowedDate = getToday();
             date.setHours(0, 0, 0, 0);
             if (date < earliestAllowedDate) {
-              Alert.alert('Fecha no válida', 'Selecciona una fecha posterior a hoy.');
+              Alert.alert('Fecha no válida', 'Selecciona hoy o una fecha futura.');
               setIsDatePickerOpen(false);
               return;
             }
