@@ -73,6 +73,18 @@ export function ActivityHistoryTemplate({
   const [selectedActivity, setSelectedActivity] = useState<ActivityHistoryItem | null>(null);
   const cardColor = isDark ? '#1E293B' : '#FFFFFF';
   const borderColor = isDark ? '#334155' : '#E6ECFA';
+  const orderedActivities = [
+    ...activities.filter((activity) => activity.estado === 'EN_PROCESO'),
+    ...activities
+      .filter((activity) => activity.estado === 'POR_HACER')
+      .sort((first, second) => first.fechaRealizacion.localeCompare(second.fechaRealizacion)),
+    ...activities
+      .filter((activity) => activity.estado === 'HECHO')
+      .sort((first, second) => second.fechaRealizacion.localeCompare(first.fechaRealizacion)),
+    ...activities.filter(
+      (activity) => !['EN_PROCESO', 'POR_HACER', 'HECHO'].includes(activity.estado),
+    ),
+  ];
 
   return (
     <View style={[styles.container, { backgroundColor: screenBg }]}>
@@ -107,7 +119,7 @@ export function ActivityHistoryTemplate({
           Mostrando {activities.length} {activities.length === 1 ? 'actividad' : 'actividades'}
         </Text>
 
-        {activities.length > 0 ? activities.map((activity) => {
+        {orderedActivities.length > 0 ? orderedActivities.map((activity) => {
           const status = STATUS_PRESENTATION[activity.estado] ?? {
             label: activity.estado,
             color: isDark ? '#CBD5E1' : '#475569',
