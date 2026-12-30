@@ -28,22 +28,22 @@ function getDateKey(date: Date) {
 }
 
 function getUpcomingActivities(activities: ActivityHistoryItem[], today = new Date()): ActivityItem[] {
-  const nextSevenDays = new Map<string, { dayName: string; dayShort: string }>();
+  const visibleDays = new Map<string, { dayName: string; dayShort: string }>();
 
-  for (let dayOffset = 1; dayOffset <= 7; dayOffset += 1) {
+  for (let dayOffset = 0; dayOffset <= 7; dayOffset += 1) {
     const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + dayOffset);
     const dayName = DAY_NAMES[date.getDay()];
-    nextSevenDays.set(getDateKey(date), {
+    visibleDays.set(getDateKey(date), {
       dayName: dayName.charAt(0).toUpperCase() + dayName.slice(1),
       dayShort: DAY_SHORT_NAMES[date.getDay()],
     });
   }
 
   return activities
-    .filter((activity) => nextSevenDays.has(activity.fechaRealizacion))
+    .filter((activity) => visibleDays.has(activity.fechaRealizacion))
     .sort((left, right) => left.fechaRealizacion.localeCompare(right.fechaRealizacion))
     .flatMap((activity) => {
-      const day = nextSevenDays.get(activity.fechaRealizacion);
+      const day = visibleDays.get(activity.fechaRealizacion);
       if (!day) return [];
 
       return [{

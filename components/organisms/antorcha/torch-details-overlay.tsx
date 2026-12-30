@@ -1,4 +1,6 @@
 import { BlurView } from 'expo-blur';
+import { Image } from 'expo-image';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IconSymbol } from '@/components/atoms/icon-symbol';
@@ -17,6 +19,7 @@ export function TorchDetailsOverlay({ torch, onClose }: TorchDetailsOverlayProps
   const mutedColor = isDark ? '#BFDBFE' : '#64748B';
   const cardColor = isDark ? '#1E293B' : '#FFFFFF';
   const progress = Math.max(0, Math.min(100, torch.porcentajeProgreso ?? 0));
+  const [failedIconUrl, setFailedIconUrl] = useState<string | null>(null);
 
   return (
     <View style={styles.overlay}>
@@ -61,10 +64,25 @@ export function TorchDetailsOverlay({ torch, onClose }: TorchDetailsOverlayProps
                 },
               ]}
             >
-              <IconSymbol name={torch.iconoNivel} size={22} color={primaryColor} />
+              {torch.icono !== null && failedIconUrl !== torch.icono ? (
+                <Image
+                  accessibilityLabel={`Ícono del nivel ${torch.nivel}`}
+                  contentFit="contain"
+                  onError={() => {
+                    if (__DEV__) {
+                      console.warn('[TorchDetailsOverlay] No se pudo cargar el ícono del nivel.');
+                    }
+                    setFailedIconUrl(torch.icono);
+                  }}
+                  source={{ uri: torch.icono }}
+                  style={styles.levelIconImage}
+                />
+              ) : (
+                <IconSymbol name="flame.fill" size={34} color={primaryColor} />
+              )}
             </View>
             <Text style={[styles.levelDescription, { color: primaryColor }]}>
-              {torch.descripcionNivel}
+              {torch.descripcion}
             </Text>
           </View>
 
@@ -156,7 +174,7 @@ const styles = StyleSheet.create({
   },
   levelNumber: {
     marginTop: 6,
-    fontSize: 24,
+    fontSize: 20,
     lineHeight: 30,
     fontWeight: '800',
   },
@@ -173,6 +191,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderRadius: 13,
+  },
+  levelIconImage: {
+    width: 37,
+    height: 37,
   },
   levelDescription: {
     flex: 1,
