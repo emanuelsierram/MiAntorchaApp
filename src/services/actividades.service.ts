@@ -21,6 +21,10 @@ export interface CreateActivityRequest {
   observaciones: string | null;
 }
 
+export interface UpdateCompletedActivityRequest extends CreateActivityRequest {
+  estado: 'HECHO';
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -217,6 +221,19 @@ export const ActividadesService = {
       activity,
       'Actualizando datos de actividad',
       'No se pudieron actualizar los datos de la actividad.',
+    );
+  },
+
+  updateCompleted: async (
+    activityId: number,
+    activity: UpdateCompletedActivityRequest,
+  ): Promise<void> => {
+    const idSegment = getActivityIdSegment(activityId);
+    await putActivityResource(
+      `${idSegment}/hecha`,
+      activity,
+      'Actualizando actividad realizada',
+      'No se pudieron actualizar los datos de la actividad realizada.',
     );
   },
 

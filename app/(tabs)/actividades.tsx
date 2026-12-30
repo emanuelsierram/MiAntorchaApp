@@ -38,6 +38,19 @@ export default function ActivitiesScreen() {
   } | null>(null);
   const dismissNotification = useCallback(() => setNotification(null), []);
 
+  const handleActivityUpdated = useCallback((updatedActivity: ActivityHistoryItem) => {
+    setActivities((current) =>
+      current.map((activity) => activity.id === updatedActivity.id
+        ? { ...updatedActivity, icono: activity.icono }
+        : activity),
+    );
+    setNotification({
+      title: 'Actividad actualizada',
+      message: 'Los cambios se guardaron correctamente.',
+      variant: 'success',
+    });
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       let isFocused = true;
@@ -172,6 +185,7 @@ export default function ActivitiesScreen() {
         <ActivityHistoryPreview
           activities={activities}
           isLoadingIcons={isLoadingActivityTypes}
+          onActivityUpdated={handleActivityUpdated}
           onViewAll={() => router.push('/activity-history')}
         />
       </ScrollView>

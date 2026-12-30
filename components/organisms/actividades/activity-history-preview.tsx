@@ -12,6 +12,7 @@ interface ActivityHistoryPreviewProps {
   activities: ActivityHistoryItem[];
   isLoadingIcons?: boolean;
   onActivityPress?: (activity: ActivityHistoryItem) => void;
+  onActivityUpdated?: (activity: ActivityHistoryItem) => void;
   onViewAll?: () => void;
 }
 
@@ -24,6 +25,7 @@ export function ActivityHistoryPreview({
   activities,
   isLoadingIcons = false,
   onActivityPress,
+  onActivityUpdated,
   onViewAll,
 }: ActivityHistoryPreviewProps) {
   const [selectedActivity, setSelectedActivity] = useState<ActivityHistoryItem | null>(null);
@@ -89,6 +91,7 @@ export function ActivityHistoryPreview({
         <ActivityDetailModal
           activity={selectedActivity}
           onClose={() => setSelectedActivity(null)}
+          onSaved={onActivityUpdated}
         />
       )}
     </View>
