@@ -358,8 +358,8 @@ CustomThemeProvider
 | `StudyLessonRequest` | Solicitud de registro de lección | `src/types/study.ts` | Datos enviados al endpoint de creación: contador, estudio relacionado, fecha, observación y actividad. |
 | `StudyLessonResponse` | Respuesta de lección | `src/types/study.ts` | Datos validados de la respuesta de consulta, extendidos con el identificador de lección. |
 | `ActivityItem` | Elemento de actividad | `components/organisms/weekly-activities-list.tsx` | Modelo visual de una actividad semanal. |
-| `ActivityType` | Tipo de actividad | `src/constants/activities.ts` | Tipo remoto con identificador, código, nombre, puntos, estado activo e icono opcional. |
-| `ActivityHistoryItem` | Actividad del historial | `src/constants/activities.ts` | Registro remoto normalizado con usuario, tipo, descripción, estado, fecha, indicador de iglesia y observaciones. |
+| `ActivityType` | Tipo de actividad | `src/constants/activities.ts` | Tipo remoto con identificador, código, nombre, puntos, estado activo y URL opcional del icono. |
+| `ActivityHistoryItem` | Actividad del historial | `src/constants/activities.ts` | Registro remoto normalizado con usuario, tipo, URL opcional del icono, descripción, estado, fecha, indicador de iglesia y observaciones. |
 | `CreateActivityRequest` | Solicitud de creación/actualización | `src/services/actividades.service.ts` | Contrato para POST/PUT con tipo, descripción opcional, fecha, informarObra y observaciones. |
 | `ActivityFormData` | Datos del formulario de registro | `components/organisms/actividades/add-activity-form.tsx` | Identificador/código del tipo, fecha y descripción adicional cuando el código es `OTRO`. |
 | `ActivityItem` | Elemento semanal de actividades | `components/organisms/actividades/weekly-activities-list.tsx` | Presentación agrupada por fecha y día con datos necesarios para completar la tarea. |

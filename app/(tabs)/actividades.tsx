@@ -6,8 +6,12 @@ import { ActivityHistoryPreview } from '@/components/organisms/actividades/activ
 import { AddActivityForm } from '@/components/organisms/actividades/add-activity-form';
 import type { ActivityFormData } from '@/components/organisms/actividades/add-activity-form';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
+import {
+  attachActivityTypeIcons,
+  type ActivityHistoryItem,
+  type ActivityType,
+} from '@/src/constants/activities';
 import { Colors } from '@/src/constants/theme';
-import type { ActivityHistoryItem } from '@/src/constants/activities';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { ActividadesService } from '@/src/services/actividades.service';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -22,7 +26,9 @@ export default function ActivitiesScreen() {
   const isDark = colorScheme === 'dark';
   const screenBg = isDark ? '#0F172A' : '#F8FAFC';
   const [activities, setActivities] = useState<ActivityHistoryItem[]>([]);
+  const [activityTypes, setActivityTypes] = useState<ActivityType[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
+  const [isLoadingActivityTypes, setIsLoadingActivityTypes] = useState(true);
   const [isAddingActivity, setIsAddingActivity] = useState(false);
   const [topNavBarHeight, setTopNavBarHeight] = useState(0);
   const [notification, setNotification] = useState<{
@@ -37,6 +43,32 @@ export default function ActivitiesScreen() {
       let isFocused = true;
       const controller = new AbortController();
       const cachedActivities = ActividadesService.getCachedMine();
+      let resolvedActivityTypes: ActivityType[] = [];
+      setActivityTypes([]);
+      setIsLoadingActivityTypes(true);
+      void ActividadesService.getTypes(controller.signal)
+        .then((types) => {
+          resolvedActivityTypes = types;
+          if (isFocused) {
+            setActivityTypes(types);
+            setActivities((current) => attachActivityTypeIcons(current, types));
+          }
+          return types;
+        })
+        .catch((error: unknown) => {
+          if (!controller.signal.aborted) {
+            console.error('[ActivitiesScreen] Error al cargar los iconos de tipos de actividad:', error);
+          }
+          resolvedActivityTypes = [];
+          if (isFocused) {
+            setActivityTypes([]);
+            setActivities((current) => attachActivityTypeIcons(current, []));
+          }
+          return [];
+        })
+        .finally(() => {
+          if (isFocused) setIsLoadingActivityTypes(false);
+        });
 
       if (cachedActivities) {
         setActivities(cachedActivities);
@@ -50,7 +82,9 @@ export default function ActivitiesScreen() {
       setIsLoadingHistory(true);
       void ActividadesService.getMine(controller.signal)
         .then((records) => {
-          if (isFocused) setActivities(records);
+          if (isFocused) {
+            setActivities(attachActivityTypeIcons(records, resolvedActivityTypes));
+          }
         })
         .catch((error: unknown) => {
           if (!isFocused || controller.signal.aborted) return;
@@ -84,7 +118,10 @@ export default function ActivitiesScreen() {
         observaciones: null,
       });
       try {
-        setActivities(await ActividadesService.getMine());
+        setActivities(attachActivityTypeIcons(
+          await ActividadesService.getMine(),
+          activityTypes,
+        ));
       } catch (error) {
         console.error('[ActivitiesScreen] Actividad registrada, pero no se pudo actualizar el historial:', error);
         setNotification({
@@ -133,6 +170,7 @@ export default function ActivitiesScreen() {
         <AddActivityForm onSubmit={handleAddActivity} />
         <ActivityHistoryPreview
           activities={activities}
+          isLoadingIcons={isLoadingActivityTypes}
           onViewAll={() => router.push('/activity-history')}
         />
       </ScrollView>

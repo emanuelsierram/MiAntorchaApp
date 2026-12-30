@@ -29,7 +29,8 @@ function parseActivityType(value: unknown): ActivityType {
     throw new Error('Un tipo de actividad recibido no tiene un formato válido.');
   }
 
-  const { id, codigo, nombre, puntos, activo, imgIcon } = value;
+  const { id, codigo, nombre, puntos, activo } = value;
+  const icono = value.icono !== undefined ? value.icono : value.imgIcon;
   if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 1) {
     throw new Error('Un tipo de actividad no tiene un identificador válido.');
   }
@@ -45,7 +46,7 @@ function parseActivityType(value: unknown): ActivityType {
   if (typeof activo !== 'boolean') {
     throw new Error(`El tipo de actividad "${codigo}" no tiene un estado válido.`);
   }
-  if (imgIcon !== undefined && imgIcon !== null && typeof imgIcon !== 'string') {
+  if (icono !== undefined && icono !== null && typeof icono !== 'string') {
     throw new Error(`El icono del tipo de actividad "${codigo}" no tiene una URL válida.`);
   }
 
@@ -55,7 +56,7 @@ function parseActivityType(value: unknown): ActivityType {
     nombre,
     puntos,
     activo,
-    ...(typeof imgIcon === 'string' ? { imgIcon } : {}),
+    ...(icono === null || typeof icono === 'string' ? { icono } : {}),
   };
 }
 

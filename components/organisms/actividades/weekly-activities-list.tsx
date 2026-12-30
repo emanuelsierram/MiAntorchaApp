@@ -16,6 +16,7 @@ export interface ActivityItem {
   title: string;
   nombreTipoActividad: string;
   codigoTipoActividad: string;
+  icono?: string | null;
   descripcionOtro: string | null;
   observaciones: string | null;
   informarObra: boolean;
@@ -110,6 +111,7 @@ export function WeeklyActivitiesList({ activities, onCompleteActivity }: WeeklyA
               <ActivityCard
                 title={activity.title}
                 iconName={activity.iconName}
+                iconUrl={activity.icono}
                 isCompleted={activity.isCompleted}
                 onPress={() => setSelectedActivity(activity)}
               />

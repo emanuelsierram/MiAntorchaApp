@@ -13,8 +13,11 @@ import { TorchDetailsOverlay } from '@/components/organisms/antorcha/torch-detai
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
 import { TorchBottomSheet } from '@/components/templates/antorcha/torch-bottom-sheet';
 import { ThemedView } from '@/components/themed-view';
-import type { ActivityHistoryItem } from '@/src/constants/activities';
-import { ACTIVITY_TYPE_ICONS } from '@/src/constants/activities';
+import {
+  ACTIVITY_TYPE_ICONS,
+  attachActivityTypeIcons,
+  type ActivityHistoryItem,
+} from '@/src/constants/activities';
 import { useTorch } from '@/src/hooks/use-torch';
 import { ActividadesService } from '@/src/services/actividades.service';
 import { useFocusEffect } from 'expo-router';
@@ -54,6 +57,7 @@ function getUpcomingActivities(activities: ActivityHistoryItem[], today = new Da
           dayShort: day.dayShort,
           nombreTipoActividad: activity.nombreTipoActividad,
           codigoTipoActividad: activity.codigoTipoActividad,
+          icono: activity.icono,
           descripcionOtro: activity.descripcionOtro,
           observaciones: activity.observaciones,
           informarObra: activity.informarObra,
@@ -128,9 +132,22 @@ export default function HomeScreen() {
       let isFocused = true;
       setActivitiesLoadError(null);
 
-      void ActividadesService.getMine(controller.signal)
-        .then((records) => {
-          if (isFocused) setActivities(getUpcomingActivities(records));
+      const activityTypesRequest = ActividadesService.getTypes(controller.signal)
+        .catch((error: unknown) => {
+          if (!controller.signal.aborted) {
+            console.error('[HomeScreen] Error al cargar los iconos de tipos de actividad:', error);
+          }
+          return [];
+        });
+
+      void Promise.all([
+        ActividadesService.getMine(controller.signal),
+        activityTypesRequest,
+      ])
+        .then(([records, types]) => {
+          if (isFocused) {
+            setActivities(getUpcomingActivities(attachActivityTypeIcons(records, types)));
+          }
         })
         .catch((error: unknown) => {
           if (!isFocused || controller.signal.aborted) return;

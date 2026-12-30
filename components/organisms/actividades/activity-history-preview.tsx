@@ -10,6 +10,7 @@ import { useState } from 'react';
 
 interface ActivityHistoryPreviewProps {
   activities: ActivityHistoryItem[];
+  isLoadingIcons?: boolean;
   onActivityPress?: (activity: ActivityHistoryItem) => void;
   onViewAll?: () => void;
 }
@@ -21,6 +22,7 @@ function formatActivityDate(date: string) {
 
 export function ActivityHistoryPreview({
   activities,
+  isLoadingIcons = false,
   onActivityPress,
   onViewAll,
 }: ActivityHistoryPreviewProps) {
@@ -65,6 +67,8 @@ export function ActivityHistoryPreview({
               subtitle={formatActivityDate(activity.fechaRealizacion)}
               subtitleIconName="calendar"
               leftIconName={ACTIVITY_TYPE_ICONS[activity.codigoTipoActividad] ?? 'list.bullet'}
+              leftIconUrl={activity.icono}
+              isLeftIconLoading={isLoadingIcons}
               iconColor={tintColor}
               iconBgColor={iconBackgroundColor}
               flat

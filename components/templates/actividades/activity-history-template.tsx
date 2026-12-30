@@ -21,6 +21,7 @@ interface ActivityHistoryTemplateProps {
   dateRange: ActivityDateRange;
   weekdays: number[];
   isLoading: boolean;
+  isLoadingIcons: boolean;
   deletingActivityId: number | null;
   notification: {
     title: string;
@@ -53,6 +54,7 @@ export function ActivityHistoryTemplate({
   dateRange,
   weekdays,
   isLoading,
+  isLoadingIcons,
   deletingActivityId,
   notification,
   onStatusChange,
@@ -127,6 +129,8 @@ export function ActivityHistoryTemplate({
                 subtitle={formatActivityDate(activity.fechaRealizacion)}
                 subtitleIconName="calendar"
                 leftIconName={ACTIVITY_TYPE_ICONS[activity.codigoTipoActividad] ?? 'list.bullet'}
+                leftIconUrl={activity.icono}
+                isLeftIconLoading={isLoadingIcons}
                 iconColor={tintColor}
                 iconBgColor={isDark ? '#1E3A8A' : '#E5EFFF'}
                 flat

@@ -1,10 +1,11 @@
 import { CircularIcon } from '@/components/atoms/circular-icon'; // Ajusta la ruta según tu estructura
 import { IconSymbol } from '@/components/atoms/icon-symbol';
+import { ActivityTypeIcon } from '@/components/molecules/actividades/activity-type-icon';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 // 1. Definimos la interfaz (Contratos claros, similar a Java/Angular)
 interface ActionCardProps {
@@ -12,6 +13,8 @@ interface ActionCardProps {
     subtitle?: string;
     subtitleIconName?: React.ComponentProps<typeof IconSymbol>['name'];
     leftIconName: React.ComponentProps<typeof IconSymbol>['name'];
+    leftIconUrl?: string | null;
+    isLeftIconLoading?: boolean;
     onPress?: () => void;
     disabled?: boolean;
     showArrow?: boolean;
@@ -30,6 +33,8 @@ export function ActionCard({
     subtitle,
     subtitleIconName,
     leftIconName,
+    leftIconUrl,
+    isLeftIconLoading = false,
     onPress,
     disabled = false,
     showArrow = true,
@@ -76,9 +81,26 @@ export function ActionCard({
                     flat && styles.flatLeftIcon, 
                     { justifyContent: 'center', alignItems: 'center' }
                 ]}>
-                    <IconSymbol
-                        name={leftIconName}
+                    <ActivityTypeIcon
+                        icono={leftIconUrl}
+                        isLoading={isLeftIconLoading}
+                        fallbackIconName={leftIconName}
                         size={flat ? 24 : 26}
+                        color={resolvedIconColor}
+                    />
+                </View>
+            ) : leftIconUrl || isLeftIconLoading ? (
+                <View
+                    style={[
+                        styles.leftIconOverrides,
+                        { backgroundColor: resolvedIconBgColor, alignItems: 'center', justifyContent: 'center' },
+                    ]}
+                >
+                    <ActivityTypeIcon
+                        icono={leftIconUrl}
+                        isLoading={isLeftIconLoading}
+                        fallbackIconName={leftIconName}
+                        size={34}
                         color={resolvedIconColor}
                     />
                 </View>

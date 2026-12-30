@@ -1,6 +1,7 @@
 import { IconSymbol } from '@/components/atoms/icon-symbol';
 import { Image } from 'expo-image';
-import { ACTIVITY_TYPE_ICONS, ActivityType } from '@/src/constants/activities';
+import { ACTIVITY_TYPE_ICONS } from '@/src/constants/activities';
+import type { ActivityType } from '@/src/constants/activities';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { useThemeColor } from '@/src/hooks/use-theme-color';
 import { useMemo, useState } from 'react';
@@ -159,10 +160,10 @@ export function ActivityTypeSearch({
                   style={[styles.activityOption, { borderBottomColor: borderColor }]}
                 >
                   <View style={[styles.activityIcon, { backgroundColor: isDark ? '#1E3A8A' : '#E8F0FF' }]}>
-                    {item.imgIcon ? (
+                    {item.icono ? (
                       <Image
                         contentFit="contain"
-                        source={{ uri: item.imgIcon }}
+                        source={{ uri: item.icono }}
                         style={styles.activityImage}
                       />
                     ) : (
