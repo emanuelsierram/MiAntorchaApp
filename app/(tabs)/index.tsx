@@ -151,42 +151,41 @@ export default function HomeScreen() {
     <ThemedView style={styles.mainContainer}>
       <StatusBar barStyle="light-content" />
 
-      {/* 1. CAPA 1 (Fondo): LOTTIE ANIMADO */}
-      <View style={styles.backgroundAnimationContainer} pointerEvents="none">
-        <LottieView
-          source={require('@/assets/animations/moon-night-sky.json')}
-          autoPlay
-          loop
-          resizeMode="cover"
-          style={styles.backgroundAnimation}
-        />
-      </View>
-
-      {/* 2. CAPA 2 (Medio): COMPOSICIÓN DE LA ANTORCHA (Mango + Fuego) */}
-      <View style={styles.torchWrapper} pointerEvents="none">
-        <Image
-          source={require('@/assets/images/torch-handle.webp')}
-          style={styles.torchHandle}
-          resizeMode="contain"
-        />
-
-        {torch === null ? (
-          <View style={styles.torchLoadingContainer} pointerEvents="none">
+      {torch === null ? (
+        <View style={styles.loadingAnimationContainer} pointerEvents="none">
+          <LottieView
+            source={require('@/assets/animations/Mi_Antorcha_Flame_Loader_v1.json')}
+            autoPlay
+            loop
+            resizeMode="cover"
+            style={styles.loadingAnimation}
+          />
+        </View>
+      ) : (
+        <>
+          <View style={styles.backgroundAnimationContainer} pointerEvents="none">
             <LottieView
-              source={require('@/assets/animations/loading.json')}
+              source={require('@/assets/animations/moon-night-sky.json')}
               autoPlay
               loop
-              resizeMode="contain"
-              style={styles.torchLoadingAnimation}
+              resizeMode="cover"
+              style={styles.backgroundAnimation}
             />
           </View>
-        ) : (
-          <TorchFlame
-            level={torch.nivel}
-            progress={torch.porcentajeProgreso ?? 0}
-          />
-        )}
-      </View>
+
+          <View style={styles.torchWrapper} pointerEvents="none">
+            <Image
+              source={require('@/assets/images/torch-handle.webp')}
+              style={styles.torchHandle}
+              resizeMode="contain"
+            />
+            <TorchFlame
+              level={torch.nivel}
+              progress={torch.porcentajeProgreso ?? 0}
+            />
+          </View>
+        </>
+      )}
 
       {torch !== null && (
         <Pressable
@@ -263,6 +262,14 @@ const styles = StyleSheet.create({
     left: 0,
     zIndex: 0,
   },
+  loadingAnimationContainer: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 0,
+  },
+  loadingAnimation: {
+    width: '100%',
+    height: '100%',
+  },
   // Contenedor que agrupa el mango y el fuego
   torchWrapper: {
     position: 'absolute',
@@ -279,18 +286,5 @@ const styles = StyleSheet.create({
     height: 420,   
     top: -70, 
     marginLeft: 10     
-  },
-  torchLoadingContainer: {
-    position: 'absolute',
-    top: 0,
-    width: 330,
-    height: 420,
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ translateY: -300 }],
-  },
-  torchLoadingAnimation: {
-    width: 140,
-    height: 140,
   },
 });
