@@ -32,6 +32,7 @@ export function ActivityTypeIcon({
     return (
       <View style={[styles.imageContainer, { width: size, height: size }]}>
         <Image
+          cachePolicy="disk"
           contentFit="contain"
           onError={() => {
             if (__DEV__) {

@@ -43,9 +43,10 @@ export default function ActivitiesScreen() {
       let isFocused = true;
       const controller = new AbortController();
       const cachedActivities = ActividadesService.getCachedMine();
-      let resolvedActivityTypes: ActivityType[] = [];
-      setActivityTypes([]);
-      setIsLoadingActivityTypes(true);
+      const cachedActivityTypes = ActividadesService.getCachedTypes();
+      let resolvedActivityTypes = cachedActivityTypes ?? [];
+      setActivityTypes(resolvedActivityTypes);
+      setIsLoadingActivityTypes(cachedActivityTypes === null);
       void ActividadesService.getTypes(controller.signal)
         .then((types) => {
           resolvedActivityTypes = types;
@@ -71,7 +72,7 @@ export default function ActivitiesScreen() {
         });
 
       if (cachedActivities) {
-        setActivities(cachedActivities);
+        setActivities(attachActivityTypeIcons(cachedActivities, resolvedActivityTypes));
         setIsLoadingHistory(false);
         return () => {
           isFocused = false;

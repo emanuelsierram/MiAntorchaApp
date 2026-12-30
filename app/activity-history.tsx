@@ -4,7 +4,6 @@ import type { ActivityStatusFilterValue } from '@/components/molecules/actividad
 import {
   attachActivityTypeIcons,
   type ActivityHistoryItem,
-  type ActivityType,
 } from '@/src/constants/activities';
 import { ActividadesService } from '@/src/services/actividades.service';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -40,8 +39,12 @@ export default function ActivityHistoryScreen() {
       let isFocused = true;
       const controller = new AbortController();
       const cachedActivities = ActividadesService.getCachedMine();
-      let resolvedActivityTypes: ActivityType[] = [];
-      setIsLoadingActivityTypes(true);
+      const cachedActivityTypes = ActividadesService.getCachedTypes();
+      let resolvedActivityTypes = cachedActivityTypes ?? [];
+      if (cachedActivities !== null) {
+        setActivities(attachActivityTypeIcons(cachedActivities, resolvedActivityTypes));
+      }
+      setIsLoadingActivityTypes(cachedActivityTypes === null);
       void ActividadesService.getTypes(controller.signal)
         .then((types) => {
           resolvedActivityTypes = types;
@@ -62,7 +65,6 @@ export default function ActivityHistoryScreen() {
         });
 
       if (cachedActivities !== null) {
-        setActivities(cachedActivities);
         setIsLoading(false);
         return () => {
           isFocused = false;

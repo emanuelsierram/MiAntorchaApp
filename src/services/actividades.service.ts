@@ -4,6 +4,7 @@ import { SessionService } from '@/src/services/session.service';
 const API_URL = 'https://portex-2scu.onrender.com/api/actividades/tipos';
 const ACTIVITIES_API_URL = 'https://portex-2scu.onrender.com/api/actividades';
 let myActivitiesCache: ActivityHistoryItem[] | null = null;
+let activityTypesCache: ActivityType[] | null = null;
 let myActivitiesCacheRevision = 0;
 let latestMyActivitiesRequestId = 0;
 
@@ -206,6 +207,9 @@ export const ActividadesService = {
   getCachedMine: (): ActivityHistoryItem[] | null =>
     myActivitiesCache ? [...myActivitiesCache] : null,
 
+  getCachedTypes: (): ActivityType[] | null =>
+    activityTypesCache ? activityTypesCache.map((activityType) => ({ ...activityType })) : null,
+
   update: async (activityId: number, activity: CreateActivityRequest): Promise<void> => {
     const idSegment = getActivityIdSegment(activityId);
     await putActivityResource(
@@ -302,6 +306,10 @@ export const ActividadesService = {
   },
 
   getTypes: async (signal?: AbortSignal): Promise<ActivityType[]> => {
+    if (activityTypesCache !== null) {
+      return activityTypesCache.map((activityType) => ({ ...activityType }));
+    }
+
     const requestStartedAt = Date.now();
     console.info('[ActividadesService] Consultando tipos de actividad:', API_URL);
     const headers = await getRequiredAuthHeaders();
@@ -336,8 +344,9 @@ export const ActividadesService = {
     }
 
     const activityTypes = payload.map(parseActivityType);
+    activityTypesCache = activityTypes;
     console.info('[ActividadesService] Tipos de actividad cargados:', activityTypes.length);
-    return activityTypes;
+    return activityTypes.map((activityType) => ({ ...activityType }));
   },
 
   create: async (activity: CreateActivityRequest): Promise<number> => {
