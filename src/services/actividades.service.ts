@@ -7,11 +7,27 @@ let myActivitiesCache: ActivityHistoryItem[] | null = null;
 let activityTypesCache: ActivityType[] | null = null;
 let myActivitiesCacheRevision = 0;
 let latestMyActivitiesRequestId = 0;
+let activityTypesCacheRevision = 0;
+let latestActivityTypesRequestId = 0;
 
 function invalidateMyActivitiesCache() {
   myActivitiesCache = null;
   myActivitiesCacheRevision += 1;
 }
+
+function invalidateActivityTypesCache() {
+  activityTypesCache = null;
+  activityTypesCacheRevision += 1;
+}
+
+SessionService.onTokenClearing(() => {
+  invalidateMyActivitiesCache();
+  invalidateActivityTypesCache();
+});
+SessionService.onTokenSaved(() => {
+  invalidateMyActivitiesCache();
+  invalidateActivityTypesCache();
+});
 
 export interface CreateActivityRequest {
   idTipoActividad: number;
@@ -322,11 +338,13 @@ export const ActividadesService = {
     return activities;
   },
 
-  getTypes: async (signal?: AbortSignal): Promise<ActivityType[]> => {
-    if (activityTypesCache !== null) {
+  getTypes: async (signal?: AbortSignal, forceRefresh = false): Promise<ActivityType[]> => {
+    if (!forceRefresh && activityTypesCache !== null) {
       return activityTypesCache.map((activityType) => ({ ...activityType }));
     }
 
+    const cacheRevision = activityTypesCacheRevision;
+    const requestId = ++latestActivityTypesRequestId;
     const requestStartedAt = Date.now();
     console.info('[ActividadesService] Consultando tipos de actividad:', API_URL);
     const headers = await getRequiredAuthHeaders();
@@ -361,7 +379,12 @@ export const ActividadesService = {
     }
 
     const activityTypes = payload.map(parseActivityType);
-    activityTypesCache = activityTypes;
+    if (
+      cacheRevision === activityTypesCacheRevision &&
+      requestId === latestActivityTypesRequestId
+    ) {
+      activityTypesCache = activityTypes;
+    }
     console.info('[ActividadesService] Tipos de actividad cargados:', activityTypes.length);
     return activityTypes.map((activityType) => ({ ...activityType }));
   },
