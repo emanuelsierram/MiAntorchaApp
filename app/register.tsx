@@ -1,12 +1,12 @@
 import { LoadingOverlay } from '@/components/molecules/loading-overlay';
-import { StatusToast } from '@/components/molecules/status-toast';
-import type { StatusToastVariant } from '@/components/molecules/status-toast';
 import { SectionHeader } from '@/components/molecules/section-header';
+import type { StatusToastVariant } from '@/components/molecules/status-toast';
+import { StatusToast } from '@/components/molecules/status-toast';
 import { TopNavBar } from '@/components/organisms/top-nav-bar';
-import { FontAwesome } from '@expo/vector-icons';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { MemberService } from '@/src/services/member.service';
 import type { CreateMemberRequest } from '@/src/types/member';
+import { FontAwesome } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import type { TextInputProps } from 'react-native';
@@ -192,7 +192,7 @@ export default function RegisterScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={[styles.formCard, { backgroundColor: cardColor, borderColor }]}>
-          <SectionHeader title="Información del miembro" iconName="person.circle.fill" />
+          <SectionHeader title="Información del usuario" iconName="person.circle.fill" />
           {renderField(
             'Nombres',
             'Digite el nombre...',

@@ -14,20 +14,21 @@ import {
 import { Colors } from '@/src/constants/theme';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { ActividadesService } from '@/src/services/actividades.service';
+import { EventoService, type Evento } from '@/src/services/evento.service';
 import { SessionService } from '@/src/services/session.service';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ComponentRef, useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 
 export default function ActivitiesScreen() {
   const router = useRouter();
-  const scrollRef = useRef<ComponentRef<typeof ScrollView> | null>(null);
   const colorScheme = useColorScheme() ?? 'light';
   const tintColor = Colors[colorScheme].tint;
   const isDark = colorScheme === 'dark';
   const screenBg = isDark ? '#0F172A' : '#F8FAFC';
   const [activities, setActivities] = useState<ActivityHistoryItem[]>([]);
   const [activityTypes, setActivityTypes] = useState<ActivityType[]>([]);
+  const [evento, setEvento] = useState<Evento | null>(null);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [isLoadingActivityTypes, setIsLoadingActivityTypes] = useState(true);
   const [isAddingActivity, setIsAddingActivity] = useState(false);
@@ -56,6 +57,21 @@ export default function ActivitiesScreen() {
     useCallback(() => {
       let isFocused = true;
       const controller = new AbortController();
+      setEvento(null);
+      void EventoService.get(controller.signal)
+        .then((loadedEvento) => {
+          if (isFocused) setEvento(loadedEvento);
+        })
+        .catch((error: unknown) => {
+          if (!isFocused || controller.signal.aborted) return;
+          console.error('[ActivitiesScreen] Error al cargar el evento:', error);
+          setNotification({
+            title: 'No se pudo cargar el evento',
+            message: error instanceof Error ? error.message : 'Intenta nuevamente.',
+            variant: 'error',
+          });
+        });
+
       const loadActivities = async () => {
         const token = await SessionService.getToken();
         if (!isFocused || controller.signal.aborted) return;
@@ -185,6 +201,38 @@ export default function ActivitiesScreen() {
     }
   };
 
+  const handleAddEventActivity = async () => {
+    if (!evento) return;
+
+    setNotification(null);
+    setIsAddingActivity(true);
+    try {
+      const activityId = await ActividadesService.create({
+        idTipoActividad: evento.idTipoActividad,
+        descripcionOtro: evento.descripcionOtro,
+        fechaRealizacion: evento.fechaRealizacion,
+        informarObra: false,
+        observaciones: null,
+      });
+      router.replace({
+        pathname: '/(tabs)',
+        params: {
+          eventActivityAdded: 'true',
+          eventActivityId: String(activityId),
+        },
+      });
+    } catch (error) {
+      console.error('[ActivitiesScreen] Error al registrar la actividad del evento:', error);
+      setNotification({
+        title: 'No se pudo agregar la actividad',
+        message: error instanceof Error ? error.message : 'Intenta nuevamente.',
+        variant: 'error',
+      });
+    } finally {
+      setIsAddingActivity(false);
+    }
+  };
+
   return (
     <View style={[styles.container, { backgroundColor: screenBg }]}>
       <StatusBar barStyle="light-content" />
@@ -195,12 +243,11 @@ export default function ActivitiesScreen() {
         <TopNavBar title="Actividades" />
       </View>
       <ScrollView
-        ref={scrollRef}
         style={[styles.bodyScroll, { backgroundColor: screenBg }]}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Banner onAddActivity={() => scrollRef.current?.scrollToEnd({ animated: true })} />
+        {evento && <Banner evento={evento} onAddActivity={handleAddEventActivity} />}
         <AddActivityForm onSubmit={handleAddActivity} />
         <ActivityHistoryPreview
           activities={activities}
