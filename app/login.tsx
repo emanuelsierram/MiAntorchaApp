@@ -1,4 +1,5 @@
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
+import { LoadingOverlay } from '@/components/molecules/loading-overlay';
 import { FontAwesome } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
@@ -132,8 +133,6 @@ export default function LoginScreen() {
                             </TouchableOpacity>
                         </View>
 
-                        {loading && <Text style={styles.loadingText}>Iniciando sesión...</Text>}
-
                         <Text style={[styles.forgotPassword, { color: primaryColor }]}>Olvidé el Pin</Text>
 
                         <View style={[styles.buttonSeparator, { backgroundColor: inputBorder }]} />
@@ -143,6 +142,7 @@ export default function LoginScreen() {
                         </View>
                     </View>
                 </ScrollView>
+                <LoadingOverlay visible={loading} accessibilityLabel="Iniciando sesión" />
             </LinearGradient>
         </KeyboardAvoidingView>
     );
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
         height: 230,
         alignSelf: 'center',
         marginBottom: 28,
-        transform: [{ translateY: 90 }],
+        transform: [{ translateY: 110 }],
     },
     welcomeText: {
         color: '#ffffff',
@@ -273,13 +273,6 @@ const styles = StyleSheet.create({
         width: '100%',
         height: '100%',
         zIndex: 1,
-    },
-    loadingText: {
-        color: primaryColor,
-        fontSize: 13,
-        fontWeight: '600',
-        textAlign: 'right',
-        marginTop: 8,
     },
     forgotPassword: {
         alignSelf: 'flex-end',
