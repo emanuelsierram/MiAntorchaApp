@@ -10,6 +10,14 @@ import {
 import { SessionService } from './session.service';
 
 const API_URL = 'https://portex-2scu.onrender.com/api/estudios-biblicos';
+let currentStudiesCache: { userId: string; studies: Study[] } | null = null;
+let currentStudiesCacheRevision = 0;
+let latestCurrentStudiesRequestId = 0;
+
+function invalidateCurrentStudiesCache() {
+  currentStudiesCache = null;
+  currentStudiesCacheRevision += 1;
+}
 
 function getErrorMessage(response: Response, fallback: string) {
   return response.text().then((message) => message.trim() || fallback);
@@ -124,7 +132,19 @@ function extractStudyLessons(payload: unknown): StudyLessonResponse[] {
 }
 
 export const EstudiosBiblicosService = {
+  getCachedCurrent: (userId: string): Study[] | null =>
+    currentStudiesCache?.userId === userId
+      ? currentStudiesCache.studies.map((study) => ({ ...study }))
+      : null,
+
   getCurrent: async (userId: string): Promise<Study[]> => {
+    const cachedStudies = currentStudiesCache;
+    if (cachedStudies?.userId === userId) {
+      return cachedStudies.studies.map((study) => ({ ...study }));
+    }
+
+    const cacheRevision = currentStudiesCacheRevision;
+    const requestId = ++latestCurrentStudiesRequestId;
     const headers = await getRequiredAuthHeaders();
     console.info('[EstudiosBiblicosService] Consultando estudios actuales para el usuario:', encodeURIComponent(userId));
     const response = await fetch(`${API_URL}/actuales/${encodeURIComponent(userId)}`, {
@@ -138,7 +158,14 @@ export const EstudiosBiblicosService = {
     }
 
     const studies = extractStudyList(await response.json());
-    return studies.map(toStudy);
+    const currentStudies = studies.map(toStudy);
+    if (
+      cacheRevision === currentStudiesCacheRevision &&
+      requestId === latestCurrentStudiesRequestId
+    ) {
+      currentStudiesCache = { userId, studies: currentStudies };
+    }
+    return currentStudies.map((study) => ({ ...study }));
   },
 
   create: async (study: CreateStudyRequest): Promise<string | null> => {
@@ -153,6 +180,7 @@ export const EstudiosBiblicosService = {
       throw new Error(await getErrorMessage(response, 'No se pudo registrar el estudio bíblico.'));
     }
 
+    invalidateCurrentStudiesCache();
     const locationId = response.headers.get('Location')?.match(/\/(\d+)\/?(?:\?.*)?$/)?.[1] ?? null;
     const responseBody = await response.text();
     if (!responseBody.trim()) {
@@ -190,6 +218,8 @@ export const EstudiosBiblicosService = {
     if (!response.ok) {
       throw new Error(await getErrorMessage(response, 'No se pudo actualizar el estudio bíblico.'));
     }
+
+    invalidateCurrentStudiesCache();
   },
 
   getLessons: async (studyId: string): Promise<StudyLessonResponse[]> => {
@@ -221,6 +251,8 @@ export const EstudiosBiblicosService = {
     if (!response.ok) {
       throw new Error(await getErrorMessage(response, 'No se pudo registrar la lección.'));
     }
+
+    invalidateCurrentStudiesCache();
   },
 
   updateLesson: async (
@@ -249,6 +281,8 @@ export const EstudiosBiblicosService = {
     if (!response.ok) {
       throw new Error(await getErrorMessage(response, 'No se pudo actualizar la lección.'));
     }
+
+    invalidateCurrentStudiesCache();
   },
 
   deleteLesson: async (studyId: string, lessonId: number): Promise<void> => {
@@ -272,6 +306,8 @@ export const EstudiosBiblicosService = {
     if (!response.ok) {
       throw new Error(await getErrorMessage(response, 'No se pudo eliminar la lección.'));
     }
+
+    invalidateCurrentStudiesCache();
   },
 
   remove: async (studyId: string): Promise<void> => {
@@ -288,5 +324,7 @@ export const EstudiosBiblicosService = {
     if (!response.ok) {
       throw new Error(await getErrorMessage(response, 'No se pudo eliminar el estudio bíblico.'));
     }
+
+    invalidateCurrentStudiesCache();
   },
 };

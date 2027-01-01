@@ -131,6 +131,7 @@ export default function HomeScreen() {
       const controller = new AbortController();
       let isFocused = true;
       setActivitiesLoadError(null);
+      const cachedActivities = ActividadesService.getCachedMine();
 
       const activityTypesRequest = ActividadesService.getTypes(controller.signal)
         .catch((error: unknown) => {
@@ -140,10 +141,11 @@ export default function HomeScreen() {
           return [];
         });
 
-      void Promise.all([
-        ActividadesService.getMine(controller.signal),
-        activityTypesRequest,
-      ])
+      const activitiesRequest = cachedActivities !== null
+        ? Promise.resolve(cachedActivities)
+        : ActividadesService.getMine(controller.signal);
+
+      void Promise.all([activitiesRequest, activityTypesRequest])
         .then(([records, types]) => {
           if (isFocused) {
             setActivities(getUpcomingActivities(attachActivityTypeIcons(records, types)));

@@ -32,11 +32,20 @@ export default function EstudioScreen() {
     const loadStudies = async () => {
       try {
         const userId = await SessionService.getUserId();
-        console.info('[EstudioScreen] userId obtenido de la sesión:', userId);
         if (!userId) {
           throw new Error('La sesión no contiene un identificador de usuario válido.');
         }
 
+        const cachedStudies = EstudiosBiblicosService.getCachedCurrent(userId);
+        if (cachedStudies !== null) {
+          if (isMounted && loadVersion === studentsVersion.current) {
+            setStudents(cachedStudies.map((study) => ({ ...study, studyId: study.id })));
+            setIsLoading(false);
+          }
+          return;
+        }
+
+        setIsLoading(true);
         const currentStudies = await EstudiosBiblicosService.getCurrent(userId);
         if (isMounted && loadVersion === studentsVersion.current) {
           setStudents(currentStudies.map((study) => ({ ...study, studyId: study.id })));
@@ -128,6 +137,7 @@ export default function EstudioScreen() {
 
     try {
       await EstudiosBiblicosService.remove(student.studyId);
+      studentsVersion.current += 1;
       setStudents((currentStudents) =>
         currentStudents.filter((currentStudent) => currentStudent.id !== student.id),
       );
