@@ -20,6 +20,7 @@ import {
 } from '@/src/constants/activities';
 import { useTorch } from '@/src/hooks/use-torch';
 import { ActividadesService } from '@/src/services/actividades.service';
+import { SessionService } from '@/src/services/session.service';
 import { useFocusEffect } from 'expo-router';
 
 const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -131,33 +132,44 @@ export default function HomeScreen() {
       const controller = new AbortController();
       let isFocused = true;
       setActivitiesLoadError(null);
-      const cachedActivities = ActividadesService.getCachedMine();
 
-      const activityTypesRequest = ActividadesService.getTypes(controller.signal)
-        .catch((error: unknown) => {
-          if (!controller.signal.aborted) {
-            console.error('[HomeScreen] Error al cargar los iconos de tipos de actividad:', error);
-          }
-          return [];
-        });
+      const loadActivities = async () => {
+        const token = await SessionService.getToken();
+        if (!token || !isFocused || controller.signal.aborted) return;
 
-      const activitiesRequest = cachedActivities !== null
-        ? Promise.resolve(cachedActivities)
-        : ActividadesService.getMine(controller.signal);
+        const cachedActivities = ActividadesService.getCachedMine();
+        const activityTypesRequest = ActividadesService.getTypes(controller.signal)
+          .catch((error: unknown) => {
+            if (!controller.signal.aborted) {
+              console.error('[HomeScreen] Error al cargar los iconos de tipos de actividad:', error);
+            }
+            return [];
+          });
+        const activitiesRequest = cachedActivities !== null
+          ? Promise.resolve(cachedActivities)
+          : ActividadesService.getMine(controller.signal);
 
-      void Promise.all([activitiesRequest, activityTypesRequest])
-        .then(([records, types]) => {
+        try {
+          const [records, types] = await Promise.all([activitiesRequest, activityTypesRequest]);
           if (isFocused) {
             setActivities(getUpcomingActivities(attachActivityTypeIcons(records, types)));
           }
-        })
-        .catch((error: unknown) => {
+        } catch (error: unknown) {
           if (!isFocused || controller.signal.aborted) return;
           console.error('[HomeScreen] Error al cargar actividades de la semana:', error);
           setActivitiesLoadError(
             error instanceof Error ? error.message : 'Intenta nuevamente más tarde.',
           );
-        });
+        }
+      };
+
+      void loadActivities().catch((error: unknown) => {
+        if (!isFocused || controller.signal.aborted) return;
+        console.error('[HomeScreen] Error al verificar la sesión antes de cargar actividades:', error);
+        setActivitiesLoadError(
+          error instanceof Error ? error.message : 'No se pudo verificar la sesión.',
+        );
+      });
 
       return () => {
         isFocused = false;
@@ -173,7 +185,7 @@ export default function HomeScreen() {
       {torch === null ? (
         <View style={styles.loadingAnimationContainer} pointerEvents="none">
           <LottieView
-            source={require('@/assets/animations/Mi_Antorcha_Flame_Loader_v1.json')}
+            source={require('@/assets/animations/Flame_Progress_Loading_Animation_v4.json')}
             autoPlay
             loop
             resizeMode="cover"
@@ -286,8 +298,10 @@ const styles = StyleSheet.create({
     zIndex: 0,
   },
   loadingAnimation: {
-    width: '100%',
-    height: '100%',
+    width: '40%',
+    height: '40%',
+    alignSelf: 'center',
+    transform: [{ translateY: 110 }],
   },
   // Contenedor que agrupa el mango y el fuego
   torchWrapper: {

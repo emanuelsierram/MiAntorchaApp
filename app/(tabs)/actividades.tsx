@@ -14,6 +14,7 @@ import {
 import { Colors } from '@/src/constants/theme';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { ActividadesService } from '@/src/services/actividades.service';
+import { SessionService } from '@/src/services/session.service';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ComponentRef, useCallback, useRef, useState } from 'react';
 import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
@@ -55,63 +56,82 @@ export default function ActivitiesScreen() {
     useCallback(() => {
       let isFocused = true;
       const controller = new AbortController();
-      const cachedActivities = ActividadesService.getCachedMine();
-      const cachedActivityTypes = ActividadesService.getCachedTypes();
-      let resolvedActivityTypes = cachedActivityTypes ?? [];
-      setActivityTypes(resolvedActivityTypes);
-      setIsLoadingActivityTypes(cachedActivityTypes === null);
-      void ActividadesService.getTypes(controller.signal)
-        .then((types) => {
-          resolvedActivityTypes = types;
-          if (isFocused) {
-            setActivityTypes(types);
-            setActivities((current) => attachActivityTypeIcons(current, types));
-          }
-          return types;
-        })
-        .catch((error: unknown) => {
-          if (!controller.signal.aborted) {
-            console.error('[ActivitiesScreen] Error al cargar los iconos de tipos de actividad:', error);
-          }
-          resolvedActivityTypes = [];
-          if (isFocused) {
-            setActivityTypes([]);
-            setActivities((current) => attachActivityTypeIcons(current, []));
-          }
-          return [];
-        })
-        .finally(() => {
-          if (isFocused) setIsLoadingActivityTypes(false);
-        });
+      const loadActivities = async () => {
+        const token = await SessionService.getToken();
+        if (!isFocused || controller.signal.aborted) return;
+        if (!token) {
+          setIsLoadingHistory(false);
+          setIsLoadingActivityTypes(false);
+          return;
+        }
 
-      if (cachedActivities) {
-        setActivities(attachActivityTypeIcons(cachedActivities, resolvedActivityTypes));
-        setIsLoadingHistory(false);
-        return () => {
-          isFocused = false;
-          controller.abort();
-        };
-      }
-
-      setIsLoadingHistory(true);
-      void ActividadesService.getMine(controller.signal)
-        .then((records) => {
-          if (isFocused) {
-            setActivities(attachActivityTypeIcons(records, resolvedActivityTypes));
-          }
-        })
-        .catch((error: unknown) => {
-          if (!isFocused || controller.signal.aborted) return;
-          console.error('[ActivitiesScreen] Error al cargar el historial:', error);
-          setNotification({
-            title: 'No se pudo cargar el historial',
-            message: error instanceof Error ? error.message : 'Intenta nuevamente.',
-            variant: 'error',
+        const cachedActivities = ActividadesService.getCachedMine();
+        const cachedActivityTypes = ActividadesService.getCachedTypes();
+        let resolvedActivityTypes = cachedActivityTypes ?? [];
+        setActivityTypes(resolvedActivityTypes);
+        setIsLoadingActivityTypes(cachedActivityTypes === null);
+        void ActividadesService.getTypes(controller.signal)
+          .then((types) => {
+            resolvedActivityTypes = types;
+            if (isFocused) {
+              setActivityTypes(types);
+              setActivities((current) => attachActivityTypeIcons(current, types));
+            }
+            return types;
+          })
+          .catch((error: unknown) => {
+            if (!controller.signal.aborted) {
+              console.error('[ActivitiesScreen] Error al cargar los iconos de tipos de actividad:', error);
+            }
+            resolvedActivityTypes = [];
+            if (isFocused) {
+              setActivityTypes([]);
+              setActivities((current) => attachActivityTypeIcons(current, []));
+            }
+            return [];
+          })
+          .finally(() => {
+            if (isFocused) setIsLoadingActivityTypes(false);
           });
-        })
-        .finally(() => {
-          if (isFocused) setIsLoadingHistory(false);
+
+        if (cachedActivities) {
+          setActivities(attachActivityTypeIcons(cachedActivities, resolvedActivityTypes));
+          setIsLoadingHistory(false);
+          return;
+        }
+
+        setIsLoadingHistory(true);
+        void ActividadesService.getMine(controller.signal)
+          .then((records) => {
+            if (isFocused) {
+              setActivities(attachActivityTypeIcons(records, resolvedActivityTypes));
+            }
+          })
+          .catch((error: unknown) => {
+            if (!isFocused || controller.signal.aborted) return;
+            console.error('[ActivitiesScreen] Error al cargar el historial:', error);
+            setNotification({
+              title: 'No se pudo cargar el historial',
+              message: error instanceof Error ? error.message : 'Intenta nuevamente.',
+              variant: 'error',
+            });
+          })
+          .finally(() => {
+            if (isFocused) setIsLoadingHistory(false);
+          });
+      };
+
+      void loadActivities().catch((error: unknown) => {
+        if (!isFocused || controller.signal.aborted) return;
+        console.error('[ActivitiesScreen] Error al validar la sesión para actividades:', error);
+        setIsLoadingHistory(false);
+        setIsLoadingActivityTypes(false);
+        setNotification({
+          title: 'No se pudo validar la sesión',
+          message: error instanceof Error ? error.message : 'Intenta nuevamente.',
+          variant: 'error',
         });
+      });
 
       return () => {
         isFocused = false;

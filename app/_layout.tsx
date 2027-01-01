@@ -28,12 +28,12 @@ function AppContent() {
         const token = await SessionService.getToken();
         const loggedIn = !!token;
         
-        const inLogin = segments[0] === 'login';
+        const isPublicAuthRoute = segments[0] === 'login' || segments[0] === 'register';
 
-        if (!loggedIn && !inLogin) {
+        if (!loggedIn && !isPublicAuthRoute) {
           // Redirigir a login si no está autenticado
           router.replace('/login');
-        } else if (loggedIn && inLogin) {
+        } else if (loggedIn && segments[0] === 'login') {
           // Redirigir a tabs si ya está autenticado y está en login
           router.replace('/(tabs)');
         }
@@ -44,16 +44,18 @@ function AppContent() {
       }
     }
     checkSession();
-  }, [segments]);
+  }, [router, segments]);
 
   return (
     <>
       <Stack>
         <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="register" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="activity-history" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
         <Stack.Screen name="configuration" options={{ headerShown: false }} />
+        <Stack.Screen name="member-details" options={{ headerShown: false }} />
       </Stack>
       {!isReady && (
         <View

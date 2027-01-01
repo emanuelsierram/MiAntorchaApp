@@ -103,7 +103,7 @@ export function MenuProvider({ children }: { children: React.ReactNode }) {
               }
             ]}
           >
-            <MenuDrawer onClose={hideMenu} />
+            {visible && <MenuDrawer onClose={hideMenu} />}
           </Animated.View>
         </View>
       </Modal>

@@ -4,6 +4,7 @@ import { FormInputField } from '@/components/molecules/form-input-field';
 import { SectionHeader } from '@/components/molecules/section-header';
 import { ActivityType } from '@/src/constants/activities';
 import { ActividadesService } from '@/src/services/actividades.service';
+import { SessionService } from '@/src/services/session.service';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useEffect, useState } from 'react';
@@ -67,9 +68,13 @@ export function AddActivityForm({ onSubmit }: AddActivityFormProps) {
     let isMounted = true;
     const controller = new AbortController();
 
-    void ActividadesService.getTypes(controller.signal)
+    void SessionService.getToken()
+      .then((token) => {
+        if (!token || !isMounted || controller.signal.aborted) return null;
+        return ActividadesService.getTypes(controller.signal);
+      })
       .then((types) => {
-        if (isMounted) setActivityTypes(types);
+        if (isMounted && types) setActivityTypes(types);
       })
       .catch((error: unknown) => {
         if (!isMounted) return;

@@ -79,13 +79,14 @@ export function ActionCard({
                 <View style={[
                     styles.leftIconOverrides, 
                     flat && styles.flatLeftIcon, 
+                    drawerText && styles.drawerLeftIcon,
                     { justifyContent: 'center', alignItems: 'center' }
                 ]}>
                     <ActivityTypeIcon
                         icono={leftIconUrl}
                         isLoading={isLeftIconLoading}
                         fallbackIconName={leftIconName}
-                        size={flat ? 24 : 26}
+                        size={drawerText ? 28 : flat ? 24 : 26}
                         color={resolvedIconColor}
                     />
                 </View>
@@ -134,8 +135,8 @@ export function ActionCard({
 
             {/* Átomo Derecho: Botón de flecha */}
             {showArrow && (
-                <View style={[styles.rightActionIcon, { backgroundColor: rightIconBg }, flat && styles.flatRightActionIcon]}>
-                    <IconSymbol name="chevron.right" size={flat ? 22 : 30} color={tintColor} />
+                <View style={[styles.rightActionIcon, { backgroundColor: rightIconBg }, flat && styles.flatRightActionIcon, drawerText && styles.drawerRightActionIcon]}>
+                    <IconSymbol name="chevron.right" size={drawerText ? 26 : flat ? 22 : 30} color={tintColor} />
                 </View>
             )}
         </TouchableOpacity>
@@ -179,6 +180,11 @@ const styles = StyleSheet.create({
         height: 36,
         borderRadius: 18,
     },
+    drawerLeftIcon: {
+        width: 42,
+        height: 42,
+        borderRadius: 21,
+    },
     textContainer: {
         flex: 1,                     // Toma todo el espacio disponible entre los dos iconos
         paddingHorizontal: 12,
@@ -210,8 +216,8 @@ const styles = StyleSheet.create({
         lineHeight: 16,
     },
     drawerSubtitle: {
-        fontSize: 13,
-        lineHeight: 19,
+        fontSize: 14,
+        lineHeight: 20,
     },
     rightActionIcon: {
         width: 32,
@@ -224,6 +230,10 @@ const styles = StyleSheet.create({
         width: 24,
         height: 24,
         borderRadius: 0,
+    },
+    drawerRightActionIcon: {
+        width: 28,
+        height: 28,
     },
     rightElementContainer: {
         justifyContent: 'center',

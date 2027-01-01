@@ -30,7 +30,9 @@ export function Banner({ onAddActivity }: BannerProps) {
         <Image
           accessibilityLabel="Próximo evento: Encuentro Bíblico"
           contentFit="cover"
-          source={require('@/assets/images/banner.webp')}
+          source={{
+                uri: 'https://github.com/emanuelsierram/portex-resources/blob/main/assets/images/banner-activity/banner.webp?raw=true',
+              }}
           style={styles.image}
         />
       </Pressable>
@@ -64,7 +66,7 @@ export function Banner({ onAddActivity }: BannerProps) {
               accessibilityLabel="Próximo evento: Encuentro Bíblico"
               contentFit="contain"
               source={{
-                uri: 'https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=1600&q=85',
+                uri: 'https://github.com/emanuelsierram/portex-resources/blob/main/assets/images/banner-activity/activity.webp?raw=true',
               }}
               style={styles.previewImage}
             />

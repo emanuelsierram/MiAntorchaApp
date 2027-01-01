@@ -2,7 +2,12 @@ import { Icon } from '@/components/atoms/Icon';
 import { ActionCard } from '@/components/molecules/action-card';
 import { useSettings } from '@/src/context/settings-context';
 import { useColorScheme } from '@/src/hooks/use-color-scheme';
+import { MemberService } from '@/src/services/member.service';
+import { SessionService } from '@/src/services/session.service';
+import { getProfileLabel } from '@/src/types/member';
+import type { Member } from '@/src/types/member';
 import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 interface MenuDrawerProps {
@@ -14,6 +19,37 @@ export function MenuDrawer({ onClose }: MenuDrawerProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const { showSettings } = useSettings();
+  const [member, setMember] = useState<Member | null>(null);
+  const [memberError, setMemberError] = useState(false);
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function loadMember() {
+      try {
+        const usuarioId = await SessionService.getUserId();
+        if (!usuarioId) {
+          throw new Error('No se encontró el identificador del usuario en la sesión.');
+        }
+
+        const currentMember = await MemberService.getByUserId(usuarioId);
+        if (isActive) {
+          setMember(currentMember);
+        }
+      } catch (error) {
+        console.error('Error al cargar el perfil del miembro:', error);
+        if (isActive) {
+          setMemberError(true);
+        }
+      }
+    }
+
+    void loadMember();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   const textColor = isDark ? '#F8FAFC' : '#1E293B';
   const closeButtonBg = isDark ? '#334155' : '#F1F5F9';
@@ -24,6 +60,18 @@ export function MenuDrawer({ onClose }: MenuDrawerProps) {
     // Esperar un pequeño delay para que la animación de cierre del Drawer termine antes de abrir la pantalla
     setTimeout(() => {
       router.push('/configuration');
+    }, 300);
+  };
+
+  const handleProfilePress = () => {
+    if (!member) {
+      Alert.alert('Perfil', 'La información del miembro todavía no está disponible.');
+      return;
+    }
+
+    onClose();
+    setTimeout(() => {
+      router.push('/member-details');
     }, 300);
   };
 
@@ -52,13 +100,13 @@ export function MenuDrawer({ onClose }: MenuDrawerProps) {
       >
         {/* 1. Tarjeta del Perfil de Usuario */}
         <ActionCard
-          title="Emanuel Sierra"
-          subtitle="Miembro"
+          title={member ? `${member.nombres} ${member.apellidos}` : memberError ? 'Perfil no disponible' : 'Cargando perfil...'}
+          subtitle={member ? getProfileLabel(member.perfil) : memberError ? 'No se pudo cargar la información del miembro.' : undefined}
           leftIconName="person.circle.fill"
-          onPress={() => handleMockPress('Perfil', 'Detalles del perfil del miembro.')}
+          onPress={handleProfilePress}
           showArrow={false}
           noIconBackground={true}
-          iconColor="#3B82F6"
+          iconColor='#0b449b'
           flat={true}
           drawerText={true}
         />
