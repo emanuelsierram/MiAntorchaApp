@@ -20,6 +20,7 @@ import {
 } from '@/src/constants/activities';
 import { useTorch } from '@/src/hooks/use-torch';
 import { ActividadesService } from '@/src/services/actividades.service';
+import { SessionService } from '@/src/services/session.service';
 import { useFocusEffect } from 'expo-router';
 
 const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -131,33 +132,44 @@ export default function HomeScreen() {
       const controller = new AbortController();
       let isFocused = true;
       setActivitiesLoadError(null);
-      const cachedActivities = ActividadesService.getCachedMine();
 
-      const activityTypesRequest = ActividadesService.getTypes(controller.signal)
-        .catch((error: unknown) => {
-          if (!controller.signal.aborted) {
-            console.error('[HomeScreen] Error al cargar los iconos de tipos de actividad:', error);
-          }
-          return [];
-        });
+      const loadActivities = async () => {
+        const token = await SessionService.getToken();
+        if (!token || !isFocused || controller.signal.aborted) return;
 
-      const activitiesRequest = cachedActivities !== null
-        ? Promise.resolve(cachedActivities)
-        : ActividadesService.getMine(controller.signal);
+        const cachedActivities = ActividadesService.getCachedMine();
+        const activityTypesRequest = ActividadesService.getTypes(controller.signal)
+          .catch((error: unknown) => {
+            if (!controller.signal.aborted) {
+              console.error('[HomeScreen] Error al cargar los iconos de tipos de actividad:', error);
+            }
+            return [];
+          });
+        const activitiesRequest = cachedActivities !== null
+          ? Promise.resolve(cachedActivities)
+          : ActividadesService.getMine(controller.signal);
 
-      void Promise.all([activitiesRequest, activityTypesRequest])
-        .then(([records, types]) => {
+        try {
+          const [records, types] = await Promise.all([activitiesRequest, activityTypesRequest]);
           if (isFocused) {
             setActivities(getUpcomingActivities(attachActivityTypeIcons(records, types)));
           }
-        })
-        .catch((error: unknown) => {
+        } catch (error: unknown) {
           if (!isFocused || controller.signal.aborted) return;
           console.error('[HomeScreen] Error al cargar actividades de la semana:', error);
           setActivitiesLoadError(
             error instanceof Error ? error.message : 'Intenta nuevamente más tarde.',
           );
-        });
+        }
+      };
+
+      void loadActivities().catch((error: unknown) => {
+        if (!isFocused || controller.signal.aborted) return;
+        console.error('[HomeScreen] Error al verificar la sesión antes de cargar actividades:', error);
+        setActivitiesLoadError(
+          error instanceof Error ? error.message : 'No se pudo verificar la sesión.',
+        );
+      });
 
       return () => {
         isFocused = false;

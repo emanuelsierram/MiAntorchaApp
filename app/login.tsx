@@ -1,8 +1,9 @@
+import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { FontAwesome } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import LottieView from 'lottie-react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-    Dimensions,
-    Image,
     KeyboardAvoidingView,
     Platform,
     ScrollView,
@@ -10,33 +11,26 @@ import {
     Text,
     TextInput,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
+import { Colors } from '../src/constants/theme';
 import { usePinLogin } from '../src/hooks/use-pin-login';
 import { SessionService } from '../src/services/session.service';
-import { useColorScheme } from '@/src/hooks/use-color-scheme';
 
-const { height } = Dimensions.get('window');
+const primaryColor = Colors.light.tint;
 
 export default function LoginScreen() {
     const [telefono, setTelefono] = useState('');
     const { pin, setPin, loading } = usePinLogin(telefono);
-    // Referencia para controlar el teclado del PIN oculto
-// --- SOLUCIÓN: Agregamos <TextInput> para tipar correctamente la referencia ---
-    const pinInputRef = useRef<TextInput>(null);
+    const pinInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
     const colorScheme = useColorScheme();
     const isDark = colorScheme === 'dark';
 
-    const containerBg = isDark ? '#121214' : '#fff';
-    const formBg = isDark ? '#1E293B' : 'white';
-    const textColor = isDark ? '#F8FAFC' : '#333';
-    const labelColor = isDark ? '#94A3B8' : '#666';
-    const inputBorderColor = isDark ? '#334155' : '#EEE';
-    const boxBg = isDark ? '#0F172A' : '#F9F9F9';
-    const boxBorder = isDark ? '#334155' : '#E0E0E0';
-    const activeBoxBorder = isDark ? '#3B82F6' : '#4A69BD';
-    const googleBtnBorder = isDark ? '#334155' : '#EEE';
-    const googleBtnTextColor = isDark ? '#ECEDEE' : '#444';
+    const cardBackground = isDark ? '#10213b' : '#ffffff';
+    const textColor = isDark ? '#f8fafc' : '#17243a';
+    const mutedColor = isDark ? '#a7b6cc' : '#718096';
+    const inputBackground = isDark ? '#172b48' : '#f5f8fc';
+    const inputBorder = isDark ? '#2b4261' : '#e5ebf3';
 
     useEffect(() => {
         async function loadDefaultPhone() {
@@ -47,170 +41,231 @@ export default function LoginScreen() {
         }
         loadDefaultPhone();
     }, []);
+
     return (
         <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={{ flex: 1 }}
+            style={styles.screen}
         >
-            <ScrollView contentContainerStyle={{ flexGrow: 1 }} bounces={false}>
-                <View style={[styles.container, { backgroundColor: containerBg }]}>
+            <LinearGradient
+                colors={['#062557', primaryColor, '#1b5eb1']}
+                start={{ x: 0.1, y: 0 }}
+                end={{ x: 0.9, y: 1 }}
+                style={styles.gradient}
+            >
+                <View pointerEvents="none" style={styles.orbTop} />
+                <View pointerEvents="none" style={styles.orbBottom} />
 
-                    {/* HEADER (Mantenemos la UI anterior) */}
-                    <View style={styles.headerContainer}>
-                        <Image
-                            source={require('@/assets/images/logo.png')}
-                            style={styles.headerImage}
+                <ScrollView
+                    contentContainerStyle={styles.scrollContent}
+                    keyboardShouldPersistTaps="handled"
+                    bounces={false}
+                >
+                    <View style={styles.hero}>
+                        <LottieView
+                            source={require('@/assets/animations/Mi_Antorcha_Flame_Loader_v1.json')}
+                            autoPlay
+                            loop
+                            resizeMode="cover"
+                            style={styles.flameAnimation}
                         />
+                        <Text style={styles.welcomeText}>¡Qué gusto verte aquí!</Text>
+                        <Text style={styles.welcomeSubtitle}>Inicia sesión y continúa donde lo dejaste.</Text>
                     </View>
 
-                    {/* FORMULARIO */}
-                    <View style={[styles.formContainer, { backgroundColor: formBg }]}>
-                        <Text style={[styles.welcomeText, { color: textColor }]}>¡Bienvenido!</Text>
-
-                        {/* Input Teléfono (Mantenemos la UI anterior) */}
-                        <View style={[styles.inputGroup, { borderBottomColor: inputBorderColor }]}>
-                            <FontAwesome name="phone" size={20} color={labelColor} style={styles.inputIcon} />
+                    <View style={[styles.formCard, { backgroundColor: cardBackground }]}>
+                        <View style={[styles.fieldRow, { borderBottomColor: inputBorder }]}>
+                            <FontAwesome name="phone" size={18} color={primaryColor} style={styles.phoneIcon} />
                             <TextInput
-                                style={[styles.input, { color: textColor }]}
+                                style={[styles.phoneInput, { color: textColor }]}
                                 placeholder="Número de teléfono"
-                                placeholderTextColor={isDark ? '#475569' : '#999'}
+                                placeholderTextColor={mutedColor}
                                 keyboardType="phone-pad"
                                 value={telefono}
                                 onChangeText={setTelefono}
                                 editable={!loading}
+                                accessibilityLabel="Número de teléfono"
                             />
                         </View>
 
-                        {/* --- NUEVO: Input PIN de 4 dígitos estilo Nequi --- */}
-                        <Text style={[styles.pinLabel, { color: labelColor }]}>Ingresa tu PIN de 4 dígitos</Text>
-                        
-                        <TouchableOpacity 
-                            activeOpacity={1} 
-                            style={styles.pinContainer} 
-                            onPress={() => pinInputRef.current?.focus()}
-                        >
-                            {[0, 1, 2, 3].map((index) => (
-                                <View 
-                                    key={index} 
-                                    style={[
-                                        styles.pinBox, 
-                                        { backgroundColor: boxBg, borderColor: boxBorder },
-                                        pin.length === index && { borderColor: activeBoxBorder } // Resalta el cuadro actual
-                                    ]}
-                                >
-                                    <Text style={[styles.pinText, { color: textColor }]}>
-                                        {/* Si hay un número en esta posición, dibuja un punto o el número oculto */}
-                                        {pin[index] ? '•' : ''}
-                                    </Text>
-                                </View>
-                            ))}
-
-                            {/* Input oculto que captura realmente los números */}
-                            <TextInput
-                                ref={pinInputRef}
-                                style={styles.hiddenPinInput}
-                                value={pin}
-                                onChangeText={(text) => {
-                                    // Filtramos para asegurar que solo sean números y máximo 4
-                                    const numericValue = text.replace(/[^0-9]/g, '');
-                                    if (numericValue.length <= 4) {
-                                        setPin(numericValue);
-                                    }
-                                }}
-                                keyboardType="number-pad"
-                                maxLength={4}
-                                editable={!loading}
-                                autoFocus={false}
-                            />
-                        </TouchableOpacity>
-
-                        {/* Texto de carga dinámico mientras procesa el autologin */}
-                        {loading && (
-                            <Text style={[styles.loadingText, { color: activeBoxBorder }]}>Iniciando sesión...</Text>
-                        )}
-                        
-                        {/* El texto "O continúa con" y lo de Google queda igual abajo... */}
-
-                        
-                      {/*  <View style={styles.footer}>
-                            <Text style={styles.footerText}>¿No tienes cuenta? </Text>
-                            <TouchableOpacity>
-                                <Text style={styles.linkText}>Regístrate</Text>
+                        <View style={styles.pinSection}>
+                            <View style={styles.pinField}>
+                                <FontAwesome name="lock" size={18} color={primaryColor} style={styles.phoneIcon} />
+                                <Text style={[styles.pinLabel, { color: mutedColor }]}>PIN</Text>
+                            </View>
+                            <TouchableOpacity
+                                activeOpacity={1}
+                                style={styles.pinContainer}
+                                onPress={() => pinInputRef.current?.focus()}
+                                accessibilityLabel="PIN de 4 dígitos"
+                            >
+                                {[0, 1, 2, 3].map((index) => (
+                                    <View
+                                        key={index}
+                                        style={[
+                                            styles.pinBox,
+                                            { backgroundColor: inputBackground, borderColor: inputBorder },
+                                            pin.length === index && styles.pinBoxActive,
+                                        ]}
+                                    >
+                                        <Text style={[styles.pinText, { color: textColor }]}>
+                                            {pin[index] ? '•' : ''}
+                                        </Text>
+                                    </View>
+                                ))}
+                                <TextInput
+                                    ref={pinInputRef}
+                                    style={styles.hiddenPinInput}
+                                    value={pin}
+                                    onChangeText={(text) => {
+                                        const numericValue = text.replace(/[^0-9]/g, '');
+                                        if (numericValue.length <= 4) {
+                                            setPin(numericValue);
+                                        }
+                                    }}
+                                    keyboardType="number-pad"
+                                    maxLength={4}
+                                    editable={!loading}
+                                    autoFocus={false}
+                                    accessibilityLabel="Ingresa tu PIN"
+                                />
                             </TouchableOpacity>
-                        </View>*/}
+                        </View>
 
-                        <Text style={[styles.orText, { color: labelColor }]}>O</Text>
+                        {loading && <Text style={styles.loadingText}>Iniciando sesión...</Text>}
 
-                        <TouchableOpacity style={[styles.googleButton, { borderColor: googleBtnBorder }]}>
-                            <Image
-                                source={{ uri: 'https://img.icons8.com/color/48/000000/google-logo.png' }}
-                                style={styles.googleIcon}
-                            />
-                            <Text style={[styles.googleButtonText, { color: googleBtnTextColor }]}>Continua con Google</Text>
-                        </TouchableOpacity>
+                        <Text style={[styles.forgotPassword, { color: primaryColor }]}>Olvidé el Pin</Text>
+
+                        <View style={[styles.buttonSeparator, { backgroundColor: inputBorder }]} />
+
+                        <View style={styles.noUserButton}>
+                            <Text style={styles.noUserText}>Registrarse</Text>
+                        </View>
                     </View>
-
-                </View>
-            </ScrollView>
+                </ScrollView>
+            </LinearGradient>
         </KeyboardAvoidingView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#fff' },
-    headerContainer: { height: height * 0.4, width: '100%', overflow: 'hidden' },
-    headerImage: { width: '100%', height: '100%' },
-    logoOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(76, 102, 159, 0.3)' },
-    logoText: { color: 'white', fontSize: 24, fontWeight: 'bold', marginTop: 10, letterSpacing: 2 },
-    formContainer: { flex: 1, paddingHorizontal: 30, paddingTop: 30, marginTop: -20, backgroundColor: 'white', borderTopLeftRadius: 30, borderTopRightRadius: 30 },
-    welcomeText: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 25 },
-    inputGroup: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#EEE', marginBottom: 20 },
-    inputIcon: { marginRight: 10 },
-
-    // El TextInput mantiene 'flex: 1' para ocupar el espacio central y empujar el ojo al final.
-    input: { flex: 1, height: 50, fontSize: 16 },
-
-    orText: { textAlign: 'center', color: '#999', marginVertical: 20 },
-    googleButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#EEE', paddingVertical: 12, borderRadius: 25, marginBottom: 20 },
-    googleIcon: { width: 22, height: 22 },
-    googleButtonText: { marginLeft: 10, fontSize: 16, color: '#444', fontWeight: '500' },
-    footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 10, marginBottom: 30 },
-    footerText: { color: '#666', fontSize: 15 },
-    linkText: { color: '#4c669f', fontSize: 15, fontWeight: 'bold' },
-
-    // --- NUEVOS ESTILOS PARA EL PIN ---
-    pinLabel: {
+    screen: { flex: 1 },
+    gradient: { flex: 1, overflow: 'hidden' },
+    scrollContent: {
+        flexGrow: 1,
+    },
+    orbTop: {
+        position: 'absolute',
+        width: 270,
+        height: 270,
+        borderRadius: 135,
+        backgroundColor: 'rgba(255,255,255,0.055)',
+        top: -105,
+        right: -100,
+    },
+    orbBottom: {
+        position: 'absolute',
+        width: 210,
+        height: 210,
+        borderRadius: 105,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.12)',
+        bottom: 30,
+        left: -135,
+    },
+    hero: {
+        minHeight: 390,
+        justifyContent: 'flex-start',
+        alignItems: 'flex-start',
+        paddingHorizontal: 28,
+        paddingTop: 36,
+        paddingBottom: 28,
+    },
+    flameAnimation: {
+        width: 350,
+        height: 230,
+        alignSelf: 'center',
+        marginBottom: 28,
+        transform: [{ translateY: 90 }],
+    },
+    welcomeText: {
+        color: '#ffffff',
+        fontSize: 23,
+        fontWeight: '500',
+        letterSpacing: -0.7,
+    },
+    welcomeSubtitle: {
+        color: 'rgba(255,255,255,0.72)',
         fontSize: 14,
-        color: '#666',
+        marginTop: 8,
+    },
+    formCard: {
+        width: '100%',
+        flexGrow: 1,
+        borderTopLeftRadius: 34,
+        borderTopRightRadius: 34,
+        marginTop: -22,
+        paddingHorizontal: 28,
+        paddingTop: 30,
+        paddingBottom: 28,
+        shadowColor: '#031632',
+        shadowOffset: { width: 0, height: -8 },
+        shadowOpacity: 0.1,
+        shadowRadius: 20,
+        elevation: 8,
+    },
+    fieldRow: {
+        minHeight: 58,
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderBottomWidth: 1,
+        marginBottom: 18,
+    },
+    phoneIcon: {
+        width: 22,
+        marginRight: 10,
         textAlign: 'center',
-        marginBottom: 10,
-        marginTop: 10,
-        fontWeight: '600'
+    },
+    phoneInput: {
+        flex: 1,
+        height: '100%',
+        fontSize: 15,
+    },
+    pinSection: {
+        paddingBottom: 16,
+    },
+    pinField: {
+        minHeight: 40,
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 12,
+    },
+    pinLabel: {
+        fontSize: 15,
+        fontWeight: '600',
     },
     pinContainer: {
         flexDirection: 'row',
+        width: '100%',
         justifyContent: 'space-between',
-        paddingHorizontal: 20,
-        marginBottom: 25,
-        position: 'relative', // Para contener el input oculto
+        position: 'relative',
     },
     pinBox: {
-        width: 55,
-        height: 60,
-        borderWidth: 2,
-        borderColor: '#E0E0E0',
+        flex: 1,
+        height: 58,
+        borderWidth: 1.5,
         borderRadius: 12,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#F9F9F9',
+        marginHorizontal: 4,
     },
     pinBoxActive: {
-        borderColor: '#4A69BD', // El color de tu marca cuando está activo
-        backgroundColor: '#FFF',
+        borderColor: primaryColor,
+        borderWidth: 2,
     },
     pinText: {
-        fontSize: 28,
-        color: '#333',
+        fontSize: 30,
+        lineHeight: 34,
     },
     hiddenPinInput: {
         position: 'absolute',
@@ -220,9 +275,37 @@ const styles = StyleSheet.create({
         zIndex: 1,
     },
     loadingText: {
-        textAlign: 'center',
-        color: '#4A69BD',
-        fontWeight: 'bold',
-        marginBottom: 15,
+        color: primaryColor,
+        fontSize: 13,
+        fontWeight: '600',
+        textAlign: 'right',
+        marginTop: 8,
+    },
+    forgotPassword: {
+        alignSelf: 'flex-end',
+        fontSize: 14,
+        fontWeight: '600',
+        paddingVertical: 14,
+        marginBottom: 4,
+    },
+    buttonSeparator: {
+        height: 1,
+        width: '100%',
+        marginBottom: 18,
+    },
+    noUserButton: {
+        height: 52,
+        borderRadius: 13,
+        borderWidth: 1,
+        borderColor: '#e1e5eb',
+        backgroundColor: '#f4f6f9',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 8,
+    },
+    noUserText: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: '#526071',
     },
 });
