@@ -310,10 +310,10 @@ const styles = StyleSheet.create({
     zIndex: 0,
   },
   loadingAnimation: {
-    width: '40%',
-    height: '40%',
+    width: '20%',
+    height: '20%',
     alignSelf: 'center',
-    transform: [{ translateY: 110 }],
+    transform: [{ translateY: 190 }],
   },
   // Contenedor que agrupa el mango y el fuego
   torchWrapper: {

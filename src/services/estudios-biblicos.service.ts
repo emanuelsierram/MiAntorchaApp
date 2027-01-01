@@ -19,6 +19,9 @@ function invalidateCurrentStudiesCache() {
   currentStudiesCacheRevision += 1;
 }
 
+SessionService.onTokenClearing(invalidateCurrentStudiesCache);
+SessionService.onTokenSaved(invalidateCurrentStudiesCache);
+
 function getErrorMessage(response: Response, fallback: string) {
   return response.text().then((message) => message.trim() || fallback);
 }
@@ -137,9 +140,9 @@ export const EstudiosBiblicosService = {
       ? currentStudiesCache.studies.map((study) => ({ ...study }))
       : null,
 
-  getCurrent: async (userId: string): Promise<Study[]> => {
+  getCurrent: async (userId: string, forceRefresh = false): Promise<Study[]> => {
     const cachedStudies = currentStudiesCache;
-    if (cachedStudies?.userId === userId) {
+    if (!forceRefresh && cachedStudies?.userId === userId) {
       return cachedStudies.studies.map((study) => ({ ...study }));
     }
 
