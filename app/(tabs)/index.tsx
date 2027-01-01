@@ -21,7 +21,7 @@ import {
 import { useTorch } from '@/src/hooks/use-torch';
 import { ActividadesService } from '@/src/services/actividades.service';
 import { SessionService } from '@/src/services/session.service';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 
 const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const DAY_SHORT_NAMES = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
@@ -72,6 +72,8 @@ function getUpcomingActivities(activities: ActivityHistoryItem[], today = new Da
 }
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const { eventActivityAdded } = useLocalSearchParams<{ eventActivityAdded?: string }>();
   const {
     torch,
     errorMessage,
@@ -264,6 +266,16 @@ export default function HomeScreen() {
           variant="error"
           top={210}
           onDismiss={dismissActivitiesLoadError}
+        />
+      )}
+
+      {eventActivityAdded === 'true' && (
+        <StatusToast
+          title="Actividad agregada"
+          message="La actividad del evento se registró correctamente."
+          variant="success"
+          top={140}
+          onDismiss={() => router.setParams({ eventActivityAdded: undefined })}
         />
       )}
 

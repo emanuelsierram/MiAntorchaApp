@@ -1,15 +1,17 @@
 import { CircularIcon } from '@/components/atoms/circular-icon';
 import { PrimaryButton } from '@/components/atoms/primary-button';
+import type { Evento } from '@/src/services/evento.service';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 interface BannerProps {
+  evento: Evento;
   onAddActivity: () => void;
 }
 
-export function Banner({ onAddActivity }: BannerProps) {
+export function Banner({ evento, onAddActivity }: BannerProps) {
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
 
   const closePreview = () => setIsPreviewVisible(false);
@@ -30,9 +32,7 @@ export function Banner({ onAddActivity }: BannerProps) {
         <Image
           accessibilityLabel="Próximo evento: Encuentro Bíblico"
           contentFit="cover"
-          source={{
-                uri: 'https://github.com/emanuelsierram/portex-resources/blob/main/assets/images/banner-activity/banner.webp?raw=true',
-              }}
+          source={{ uri: evento.urlBanner }}
           style={styles.image}
         />
       </Pressable>
@@ -65,9 +65,7 @@ export function Banner({ onAddActivity }: BannerProps) {
             <Image
               accessibilityLabel="Próximo evento: Encuentro Bíblico"
               contentFit="contain"
-              source={{
-                uri: 'https://github.com/emanuelsierram/portex-resources/blob/main/assets/images/banner-activity/activity.webp?raw=true',
-              }}
+              source={{ uri: evento.urlActividad }}
               style={styles.previewImage}
             />
           </View>
