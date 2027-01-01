@@ -207,7 +207,7 @@ export default function ActivitiesScreen() {
     setNotification(null);
     setIsAddingActivity(true);
     try {
-      const activityId = await ActividadesService.create({
+      await ActividadesService.create({
         idTipoActividad: evento.idTipoActividad,
         descripcionOtro: evento.descripcionOtro,
         fechaRealizacion: evento.fechaRealizacion,
@@ -216,10 +216,7 @@ export default function ActivitiesScreen() {
       });
       router.replace({
         pathname: '/(tabs)',
-        params: {
-          eventActivityAdded: 'true',
-          eventActivityId: String(activityId),
-        },
+        params: { eventActivityAdded: 'true' },
       });
     } catch (error) {
       console.error('[ActivitiesScreen] Error al registrar la actividad del evento:', error);

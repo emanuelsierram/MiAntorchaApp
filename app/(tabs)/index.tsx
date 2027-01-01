@@ -25,18 +25,13 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 
 const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const DAY_SHORT_NAMES = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
-const MONTH_SHORT_NAMES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 function getDateKey(date: Date) {
   const pad = (value: number) => String(value).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function getUpcomingActivities(
-  activities: ActivityHistoryItem[],
-  today = new Date(),
-  featuredActivityId?: string,
-): ActivityItem[] {
+function getUpcomingActivities(activities: ActivityHistoryItem[], today = new Date()): ActivityItem[] {
   const visibleDays = new Map<string, { dayName: string; dayShort: string }>();
 
   for (let dayOffset = 0; dayOffset <= 7; dayOffset += 1) {
@@ -49,19 +44,10 @@ function getUpcomingActivities(
   }
 
   return activities
-    .filter((activity) =>
-      visibleDays.has(activity.fechaRealizacion) || String(activity.id) === featuredActivityId,
-    )
+    .filter((activity) => visibleDays.has(activity.fechaRealizacion))
     .sort((left, right) => left.fechaRealizacion.localeCompare(right.fechaRealizacion))
     .flatMap((activity) => {
-      let day = visibleDays.get(activity.fechaRealizacion);
-      if (!day && String(activity.id) === featuredActivityId) {
-        const date = new Date(`${activity.fechaRealizacion}T00:00:00`);
-        day = {
-          dayName: `${date.getDate()} ${MONTH_SHORT_NAMES[date.getMonth()]}`,
-          dayShort: DAY_SHORT_NAMES[date.getDay()],
-        };
-      }
+      const day = visibleDays.get(activity.fechaRealizacion);
       if (!day) return [];
 
       return [{
@@ -87,10 +73,7 @@ function getUpcomingActivities(
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { eventActivityAdded, eventActivityId } = useLocalSearchParams<{
-    eventActivityAdded?: string;
-    eventActivityId?: string;
-  }>();
+  const { eventActivityAdded } = useLocalSearchParams<{ eventActivityAdded?: string }>();
   const {
     torch,
     errorMessage,
@@ -171,11 +154,7 @@ export default function HomeScreen() {
         try {
           const [records, types] = await Promise.all([activitiesRequest, activityTypesRequest]);
           if (isFocused) {
-            setActivities(getUpcomingActivities(
-              attachActivityTypeIcons(records, types),
-              new Date(),
-              eventActivityId,
-            ));
+            setActivities(getUpcomingActivities(attachActivityTypeIcons(records, types)));
           }
         } catch (error: unknown) {
           if (!isFocused || controller.signal.aborted) return;
@@ -198,7 +177,7 @@ export default function HomeScreen() {
         isFocused = false;
         controller.abort();
       };
-    }, [eventActivityId]),
+    }, []),
   );
 
   return (
