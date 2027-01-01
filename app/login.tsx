@@ -1,7 +1,8 @@
-import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { LoadingOverlay } from '@/components/molecules/loading-overlay';
+import { useColorScheme } from '@/src/hooks/use-color-scheme';
 import { FontAwesome } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
 import LottieView from 'lottie-react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -21,6 +22,7 @@ import { SessionService } from '../src/services/session.service';
 const primaryColor = Colors.light.tint;
 
 export default function LoginScreen() {
+    const router = useRouter();
     const [telefono, setTelefono] = useState('');
     const { pin, setPin, loading } = usePinLogin(telefono);
     const pinInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -137,9 +139,14 @@ export default function LoginScreen() {
 
                         <View style={[styles.buttonSeparator, { backgroundColor: inputBorder }]} />
 
-                        <View style={styles.noUserButton}>
+                        <TouchableOpacity
+                            style={styles.noUserButton}
+                            onPress={() => router.push('/register')}
+                            disabled={loading}
+                            accessibilityRole="button"
+                        >
                             <Text style={styles.noUserText}>Registrarse</Text>
-                        </View>
+                        </TouchableOpacity>
                     </View>
                 </ScrollView>
                 <LoadingOverlay visible={loading} accessibilityLabel="Iniciando sesión" />

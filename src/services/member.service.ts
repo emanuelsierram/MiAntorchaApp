@@ -1,4 +1,4 @@
-import type { Member, UpdateMemberRequest } from '@/src/types/member';
+import type { CreateMemberRequest, Member, UpdateMemberRequest } from '@/src/types/member';
 import { SessionService } from './session.service';
 
 const API_URL = 'https://portex-2scu.onrender.com/miembros';
@@ -62,6 +62,20 @@ function isMember(value: unknown): value is Member {
 }
 
 export const MemberService = {
+  register: async (member: CreateMemberRequest): Promise<void> => {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(member),
+    });
+
+    if (!response.ok) {
+      throw new Error(await getErrorMessage(response, 'No se pudo registrar el miembro.'));
+    }
+  },
+
   getByUserId: async (usuarioId: string): Promise<Member> => {
     if (cachedMember && cachedMemberUserId === usuarioId) {
       return { ...cachedMember };

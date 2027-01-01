@@ -36,3 +36,7 @@ export interface UpdateMemberRequest {
   telefono: string;
   perfil: MemberProfile;
 }
+
+export interface CreateMemberRequest extends UpdateMemberRequest {
+  contrasena: string;
+}

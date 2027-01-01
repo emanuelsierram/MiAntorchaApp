@@ -185,7 +185,7 @@ export default function HomeScreen() {
       {torch === null ? (
         <View style={styles.loadingAnimationContainer} pointerEvents="none">
           <LottieView
-            source={require('@/assets/animations/Mi_Antorcha_Flame_Loader_v1.json')}
+            source={require('@/assets/animations/Flame_Progress_Loading_Animation_v4.json')}
             autoPlay
             loop
             resizeMode="cover"
@@ -298,8 +298,10 @@ const styles = StyleSheet.create({
     zIndex: 0,
   },
   loadingAnimation: {
-    width: '100%',
-    height: '100%',
+    width: '40%',
+    height: '40%',
+    alignSelf: 'center',
+    transform: [{ translateY: 110 }],
   },
   // Contenedor que agrupa el mango y el fuego
   torchWrapper: {
